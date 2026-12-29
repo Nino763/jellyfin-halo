@@ -9,7 +9,7 @@ Thème cinéma pour Jellyfin Web 12.x : grandes images, verre dépoli, fiches pl
 Dans Jellyfin : **Tableau de bord > Slogan > Code CSS personnalisé**, puis colle cette ligne tout en haut :
 
 ```css
-@import url('https://cdn.jsdelivr.net/gh/TON-PSEUDO/TON-DEPOT@main/seance.css');
+@import url('https://cdn.jsdelivr.net/gh/Nino763/jellyfin-seance@main/seance.css');
 ```
 
 Enregistre et recharge la page.
