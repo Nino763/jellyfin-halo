@@ -1,0 +1,2627 @@
+/* =====================================================================
+   SÉANCE 1.1 - thème cinéma pour Jellyfin Web 12.x
+   Écrit de zéro, sans police ni image externe. Compatible Media Bar 3.x.
+
+   Installation : Tableau de bord > Slogan (Branding en anglais) >
+                  Code CSS personnalisé > coller tout ce fichier > Enregistrer.
+   Réglages conseillés (Paramètres > Affichage, sur chaque appareil) :
+     - Thème : Sombre
+     - Mode d'affichage : Auto
+     - Arrière-plans : activé  (c'est ce qui remplit le haut de l'accueil)
+     - Bannière des détails : activé
+
+   Le tableau de bord d'administration garde son style d'origine :
+   Jellyfin n'y charge pas le CSS personnalisé.
+
+   SOMMAIRE
+     1. Réglages            8. Listes et épisodes
+     2. Jetons Jellyfin     9. Musique et barre de lecture
+     3. Base               10. Lecteur vidéo
+     4. Navigation         11. Menus, dialogues, formulaires
+     5. Fond et accueil    12. Connexion
+     6. Cartes             13. TV en direct
+     7. Fiches             14. Mode TV
+                          15. Extension Media Bar
+                          16. Accessibilité
+   ===================================================================== */
+
+
+/* =====================================================================
+   1. RÉGLAGES - tout ce que tu peux changer sans toucher au reste
+   ===================================================================== */
+:root {
+    /* Couleurs */
+    --s-fond: #000;                       /* fond général */
+    --s-fond-2: #1c1c1e;                  /* surfaces pleines */
+    --s-fond-3: #2c2c2e;                  /* surfaces surélevées */
+    --s-texte: #f5f5f7;
+    --s-texte-2: rgba(235, 235, 245, .68);
+    --s-texte-3: rgba(235, 235, 245, .42);
+    --s-accent: #fff;                     /* boutons, progression, onglet actif */
+    --s-sur-accent: #000;                 /* texte posé sur l'accent */
+    --s-lien: #4aa3ff;                    /* liens, champs actifs */
+    --s-case: var(--s-accent);            /* cases à cocher. Vert façon iOS : #30d158 */
+    --s-case-coche: var(--s-sur-accent);  /* le "v" dans la case */
+    --s-oui: #30d158;                     /* interrupteurs, "vu" */
+    --s-coeur: #ff375f;                   /* favoris */
+
+    /* Verre dépoli. Appareil lent ? Mets --s-flou à 0px */
+    --s-flou: 28px;
+    --s-verre: rgba(44, 44, 48, .58);
+    --s-verre-fort: rgba(30, 30, 33, .82);
+    --s-lisere: rgba(255, 255, 255, .13);
+
+    /* Arrondis */
+    --s-r-carte: 12px;
+    --s-r-panneau: 20px;
+
+    /* Accueil */
+    --s-hero: 46vh;                       /* hauteur d'image visible en haut */
+    --s-reprise-ordre: -1;                /* -1 : "Continuer de regarder" en premier. 0 : ordre Jellyfin */
+
+    /* Cartes */
+    --s-titres-cartes: block;             /* none : masquer les titres sous les affiches */
+    --s-zoom: 1.05;                       /* agrandissement au survol */
+
+    /* Épisodes : nowrap = rangée à faire défiler, wrap = grille */
+    --s-episodes: nowrap;
+
+    /* Marges latérales */
+    --s-marge: max(3.3vw, 20px);
+
+    --s-police: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text",
+        "Inter", "Segoe UI Variable Display", "Segoe UI", Roboto, "Noto Sans", sans-serif;
+    --s-courbe: cubic-bezier(.22, .8, .24, 1);
+}
+
+
+/* =====================================================================
+   2. JETONS JELLYFIN - rebranche les variables officielles du client
+   ===================================================================== */
+:root:root,
+html[data-theme][data-theme] {
+    --jf-palette-primary-main: var(--s-accent);
+    --jf-palette-primary-mainChannel: 255 255 255;
+    --jf-palette-primary-light: #fff;
+    --jf-palette-primary-dark: #d9d9de;
+    --jf-palette-primary-contrastText: var(--s-sur-accent);
+    --jf-palette-secondary-main: var(--s-accent);
+    --jf-palette-secondary-mainChannel: 255 255 255;
+    --jf-palette-secondary-contrastText: var(--s-sur-accent);
+    --jf-palette-background-default: var(--s-fond);
+    --jf-palette-background-defaultImage: none;
+    --jf-palette-background-paper: var(--s-fond-2);
+    --jf-palette-text-primary: var(--s-texte);
+    --jf-palette-text-secondary: var(--s-texte-2);
+    --jf-palette-divider: rgba(255, 255, 255, .1);
+    --jf-palette-error-main: #ff453a;
+    --jf-palette-error-light: var(--s-coeur);
+    --jf-palette-AppBar-defaultBg: transparent;
+    --jf-palette-AppBar-transparentBg: transparent;
+    --jf-palette-AppBar-gradient: none;
+    --jf-palette-Button-inheritContainedBg: rgba(255, 255, 255, .14);
+    --jf-palette-Button-inheritContainedHoverBg: rgba(255, 255, 255, .24);
+    --jf-palette-FilledInput-bg: rgba(255, 255, 255, .1);
+    --jf-palette-FilledInput-borderColor: transparent;
+    --jf-palette-SnackbarContent-bg: var(--s-fond-3);
+    --jf-palette-SnackbarContent-color: var(--s-texte);
+    --jf-palette-starIcon-main: #ffd60a;
+    --jf-shape-borderRadius: 12px;
+    --jf-card-borderRadius: var(--s-r-carte);
+}
+
+
+/* =====================================================================
+   3. BASE
+   ===================================================================== */
+html {
+    background: var(--s-fond);
+    color: var(--s-texte-2);
+    color-scheme: dark;
+}
+
+body,
+button,
+input,
+select,
+textarea,
+.emby-button,
+.emby-input,
+.emby-tab-button,
+.MuiTypography-root:not(.material-icons),
+.MuiButtonBase-root:not(.material-icons),
+.MuiInputBase-root,
+.MuiInputBase-input,
+.MuiFormLabel-root,
+.MuiChip-root,
+.MuiTooltip-tooltip,
+.MuiTableCell-root {
+    font-family: var(--s-police) !important;
+}
+
+body {
+    letter-spacing: -.008em;
+}
+
+h1, h2, h3,
+.sectionTitle {
+    color: var(--s-texte);
+    letter-spacing: -.018em;
+}
+
+::selection {
+    background: rgba(255, 255, 255, .28);
+}
+
+* {
+    scrollbar-color: rgba(255, 255, 255, .24) transparent;
+}
+
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-track-piece {
+    background: transparent;
+    box-shadow: none;
+}
+
+::-webkit-scrollbar-thumb:horizontal,
+::-webkit-scrollbar-thumb:vertical {
+    border-radius: 99px;
+    background: rgba(255, 255, 255, .24);
+}
+
+.padded-left {
+    padding-left: max(var(--s-marge), env(safe-area-inset-left)) !important;
+}
+
+.padded-right {
+    padding-right: max(var(--s-marge), env(safe-area-inset-right)) !important;
+}
+
+.emby-scroller:not(.no-padding) {
+    padding-left: max(var(--s-marge), env(safe-area-inset-left));
+    padding-right: max(var(--s-marge), env(safe-area-inset-right));
+}
+
+.button-link,
+.itemTags a,
+.itemExternalLinks a {
+    color: var(--s-texte);
+}
+
+/* Indicateur de chargement */
+.mdl-spinner__layer,
+.MuiCircularProgress-root {
+    border-color: var(--s-texte) !important;
+    color: var(--s-texte) !important;
+}
+
+
+/* =====================================================================
+   4. NAVIGATION
+   ===================================================================== */
+.MuiAppBar-root.MuiAppBar-root {
+    background: none !important;
+    box-shadow: none !important;
+    border: 0;
+    color: var(--s-texte);
+}
+
+/* Voile discret pour garder la barre lisible au défilement */
+.MuiAppBar-root::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 -28px;
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(180deg, rgba(0, 0, 0, .62), rgba(0, 0, 0, .3) 58%, transparent);
+}
+
+.MuiAppBar-root .MuiToolbar-root {
+    min-height: 68px;
+    padding-top: env(safe-area-inset-top);
+}
+
+/* --- Ordinateur : capsules flottantes --- */
+@media (min-width: 900px) {
+    /* Trois zones : vide | bibliothèques | boutons. La zone du milieu rétrécit
+       et défile avant de toucher les boutons, quel que soit le nombre de noms. */
+    body:not(.dashboardDocument) .MuiAppBar-root > .MuiToolbar-root:first-child {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, auto) minmax(max-content, 1fr) auto;
+        column-gap: 10px;
+    }
+
+    body:not(.dashboardDocument) .MuiAppBar-root > .MuiToolbar-root:first-child > .MuiStack-root {
+        grid-column: 2;
+        min-width: 0;
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+        scrollbar-width: none;
+    }
+
+    body:not(.dashboardDocument) .MuiAppBar-root > .MuiToolbar-root:first-child > .MuiStack-root::-webkit-scrollbar {
+        display: none;
+    }
+
+    body:not(.dashboardDocument) .MuiAppBar-root > .MuiToolbar-root:first-child > .MuiStack-root + .MuiBox-root {
+        grid-column: 3;
+        justify-self: end;
+    }
+
+    body:not(.dashboardDocument) .MuiAppBar-root > .MuiToolbar-root:first-child > .MuiStack-root + .MuiBox-root + .MuiBox-root {
+        grid-column: 4;
+    }
+
+    body:not(.dashboardDocument) .MuiAppBar-root > .MuiToolbar-root:first-child > .MuiStack-root,
+    body:not(.dashboardDocument) .MuiAppBar-root > .MuiToolbar-root:first-child > .MuiStack-root + .MuiBox-root:not(:empty) {
+        flex-grow: 0;
+        gap: 2px;
+        padding: 4px;
+        border-radius: 99px;
+        background: var(--s-verre);
+        -webkit-backdrop-filter: blur(var(--s-flou)) saturate(170%);
+        backdrop-filter: blur(var(--s-flou)) saturate(170%);
+        box-shadow: inset 0 0 0 .5px var(--s-lisere), 0 8px 30px rgba(0, 0, 0, .28);
+    }
+
+    body:not(.dashboardDocument) .MuiAppBar-root .MuiStack-root > .MuiButton-root {
+        flex: 0 0 auto;
+        min-width: 0;
+        height: 38px;
+        margin: 0;
+        padding: 0 clamp(9px, .95vw, 16px);
+        border-radius: 99px;
+        font-size: .9rem;
+        font-weight: 600;
+        line-height: 1;
+        white-space: nowrap;
+        color: var(--s-texte);
+        transition: background .25s, color .25s;
+    }
+
+    body:not(.dashboardDocument) .MuiAppBar-root .MuiStack-root > .MuiButton-root:hover {
+        background: rgba(255, 255, 255, .14);
+    }
+
+    /* Onglets en texte seul, le logo reste sur le bouton d'accueil */
+    body:not(.dashboardDocument) .MuiAppBar-root .MuiStack-root > .MuiButton-root:not(:first-child) .MuiButton-startIcon {
+        display: none;
+    }
+
+    /* Bibliothèque ouverte */
+    body:not(.dashboardDocument) .MuiAppBar-root .MuiStack-root > .MuiButton-textPrimary,
+    body:not(.dashboardDocument) .MuiAppBar-root .MuiStack-root > .MuiButton-textPrimary:hover {
+        background: var(--s-accent);
+        color: var(--s-sur-accent);
+    }
+}
+
+.MuiAppBar-root .MuiIconButton-root {
+    padding: 8px;
+    color: var(--s-texte);
+}
+
+.MuiAppBar-root .MuiIconButton-root:hover {
+    background: rgba(255, 255, 255, .14);
+}
+
+.MuiAppBar-root .MuiAvatar-root {
+    width: 34px;
+    height: 34px;
+    box-shadow: 0 0 0 1.5px rgba(255, 255, 255, .28);
+}
+
+/* --- Barre d'outils des bibliothèques --- */
+.MuiAppBar-root > .MuiToolbar-root + .MuiToolbar-root {
+    min-height: 60px;
+    padding-top: 0;
+    padding-bottom: 8px;
+}
+
+.MuiAppBar-root > .MuiToolbar-root + .MuiToolbar-root > .MuiButton-root:first-child {
+    margin-left: -8px;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: clamp(1.5rem, 2.2vw, 2.1rem);
+    font-weight: 700;
+    letter-spacing: -.022em;
+    color: var(--s-texte);
+}
+
+.MuiAppBar-root > .MuiToolbar-root + .MuiToolbar-root > .MuiButton-root:first-child .MuiTypography-root {
+    font-size: inherit;
+    font-weight: 700;
+    letter-spacing: inherit;
+}
+
+.MuiChip-root {
+    background: rgba(255, 255, 255, .13);
+    color: var(--s-texte-2);
+    font-weight: 600;
+}
+
+/* --- Mobile : barre flottante en bas, à portée de pouce --- */
+@media (max-width: 899.95px) {
+    body:not(.dashboardDocument) .MuiAppBar-root > .MuiToolbar-root:first-child:has(> .MuiIconButton-root:first-child) {
+        position: fixed;
+        left: 50%;
+        bottom: calc(12px + env(safe-area-inset-bottom));
+        transform: translateX(-50%);
+        box-sizing: border-box;
+        width: min(calc(100vw - 32px), 420px);
+        min-height: 60px;
+        flex-wrap: nowrap;
+        justify-content: space-between;
+        padding: 0 12px !important;
+        border-radius: 99px;
+        background: var(--s-verre);
+        -webkit-backdrop-filter: blur(var(--s-flou)) saturate(180%);
+        backdrop-filter: blur(var(--s-flou)) saturate(180%);
+        box-shadow: inset 0 0 0 .5px var(--s-lisere), 0 12px 40px rgba(0, 0, 0, .5);
+    }
+
+    body:not(.dashboardDocument) .MuiAppBar-root > .MuiToolbar-root:first-child:has(> .MuiIconButton-root:first-child) > .MuiBox-root:not(:last-child) {
+        justify-content: space-evenly;
+    }
+
+    body:not(.dashboardDocument) .MuiAppBar-root .MuiIconButton-root {
+        width: 46px;
+        height: 46px;
+        margin: 0;
+    }
+
+    /* Pas de voile en haut quand la barre est partie en bas */
+    body:not(.dashboardDocument) .MuiAppBar-root:not(:has(> .MuiToolbar-root + .MuiToolbar-root))::before {
+        display: none;
+    }
+
+    body:not(.dashboardDocument) .MuiAppBar-root > .MuiToolbar-root + .MuiToolbar-root {
+        padding-top: calc(10px + env(safe-area-inset-top));
+    }
+
+    /* Le contenu ne finit jamais sous la barre */
+    body:not(.dashboardDocument) .page:not(#videoOsdPage) {
+        padding-bottom: calc(104px + env(safe-area-inset-bottom)) !important;
+    }
+}
+
+/* Menu latéral */
+.MuiDrawer-paper.MuiDrawer-paper {
+    background: var(--s-verre-fort);
+    -webkit-backdrop-filter: blur(calc(var(--s-flou) * 1.4)) saturate(180%);
+    backdrop-filter: blur(calc(var(--s-flou) * 1.4)) saturate(180%);
+    border: 0;
+}
+
+.MuiDrawer-paper .MuiListItemButton-root {
+    margin: 2px 10px;
+    border-radius: 12px;
+}
+
+.MuiDrawer-paper .MuiListItemButton-root.Mui-selected,
+.MuiDrawer-paper .MuiListItemButton-root.Mui-selected:hover {
+    background: var(--s-accent);
+    color: var(--s-sur-accent);
+}
+
+.MuiDrawer-paper .MuiListItemButton-root.Mui-selected .MuiListItemIcon-root {
+    color: inherit;
+}
+
+.MuiListSubheader-root {
+    color: var(--s-texte-3);
+    font-weight: 600;
+}
+
+/* --- En-tête des modes "historiques" et TV --- */
+.skinHeader,
+.skinHeader-withBackground,
+.skinHeader.semiTransparent {
+    background: none;
+}
+
+html:not(.layout-tv) .skinHeader-withBackground:not(.osdHeader) {
+    background: linear-gradient(180deg, rgba(0, 0, 0, .82), rgba(0, 0, 0, .5) 62%, transparent);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+}
+
+.emby-tab-button {
+    padding: 1.1em 1.15em;
+    color: var(--s-texte-2);
+    transition: color .2s;
+}
+
+.emby-tab-button-active {
+    color: var(--s-texte);
+}
+
+.navMenuOption {
+    border-radius: 12px !important;
+    margin: 1px 10px !important;
+}
+
+.mainDrawer,
+.drawer-open {
+    background: var(--s-fond-2);
+}
+
+
+/* =====================================================================
+   5. FOND ET ACCUEIL
+   ===================================================================== */
+.backdropContainer {
+    background: var(--s-fond);
+}
+
+.backdropImage {
+    background-position: center 22%;
+}
+
+/* Pages ordinaires : l'image devient une simple lueur colorée */
+.backgroundContainer.withBackdrop {
+    opacity: 1;
+    background: rgba(0, 0, 0, .8);
+    -webkit-backdrop-filter: blur(70px) saturate(150%);
+    backdrop-filter: blur(70px) saturate(150%);
+}
+
+/* Accueil : image plein écran, net en haut, noir en bas */
+#reactRoot:has(#indexPage:not(.hide) #homeTab.is-active) .backgroundContainer.withBackdrop {
+    background:
+        linear-gradient(180deg, rgba(0, 0, 0, .3), transparent 26%),
+        linear-gradient(180deg, transparent 32%, rgba(0, 0, 0, .72) 62%, var(--s-fond) 92%);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+}
+
+/* Quand on descend, l'image s'assombrit pour laisser la place aux rangées */
+@supports (animation-timeline: scroll()) {
+    #reactRoot:has(#indexPage:not(.hide) #homeTab.is-active) .backdropContainer,
+    #reactRoot:has(.itemDetailPage:not(.hide)) .backdropContainer {
+        animation: s-estompe linear both;
+        animation-timeline: scroll(root block);
+        animation-range: 0 75vh;
+    }
+}
+
+@keyframes s-estompe {
+    from { filter: none; opacity: 1; }
+    to { filter: blur(26px); opacity: .3; }
+}
+
+.homeSectionsContainer {
+    display: flex;
+    flex-direction: column;
+    padding-top: 12px;
+}
+
+/* min-width: 0 garde les rangées défilables dans la colonne flex */
+.homeSectionsContainer > * {
+    min-width: 0;
+}
+
+#reactRoot:has(> .backgroundContainer.withBackdrop) .homeSectionsContainer {
+    padding-top: var(--s-hero);
+}
+
+.homeSectionsContainer > .verticalSection:has(> .emby-scroller .overflowBackdropCard[data-positionticks]:first-child) {
+    order: var(--s-reprise-ordre);
+}
+
+.verticalSection {
+    margin-bottom: 1.6em;
+}
+
+.sectionTitle,
+.sectionTitle-cards {
+    font-size: clamp(1.18rem, 1.45vw, 1.6rem);
+    font-weight: 700;
+}
+
+.sectionTitleTextButton > .material-icons {
+    color: var(--s-texte-3);
+    transition: transform .3s var(--s-courbe);
+}
+
+.sectionTitleTextButton:hover {
+    background: none !important;
+}
+
+.sectionTitleTextButton:hover > .material-icons {
+    transform: translateX(4px);
+    color: var(--s-texte);
+}
+
+.emby-scrollbuttons-button {
+    color: var(--s-texte-2);
+}
+
+.emby-scrollbuttons-button:not(:disabled):hover {
+    background: rgba(255, 255, 255, .14);
+    color: var(--s-texte) !important;
+}
+
+/* Raccourcis et boutons d'accueil */
+.homeLibraryButton,
+.homeSectionsContainer .raised {
+    border-radius: 99px;
+    background: rgba(255, 255, 255, .13);
+    color: var(--s-texte);
+    padding: .72em 1.35em;
+}
+
+.homeSectionsContainer .raised:hover {
+    background: rgba(255, 255, 255, .24);
+}
+
+
+/* =====================================================================
+   6. CARTES
+   ===================================================================== */
+.card:not(.show-animation) {
+    contain: layout style;                /* laisse dépasser l'ombre et le zoom */
+}
+
+/* Place pour l'agrandissement dans les rangées qui défilent */
+html:not(.layout-tv) .emby-scroller {
+    padding-top: 14px;
+    padding-bottom: 10px;
+    margin-top: -6px;
+}
+
+.itemsContainer > .card > .cardBox {
+    margin: 0 18px 0 0;
+}
+
+.vertical-wrap > .card > .cardBox {
+    margin: 0 9px !important;
+}
+
+.vertical-wrap.itemsContainer.padded-left,
+.itemsContainer.vertical-wrap {
+    row-gap: 1.7em;
+}
+
+.itemsContainer.vertical-wrap.padded-left {
+    padding-left: calc(var(--s-marge) - 9px) !important;
+}
+
+.itemsContainer.vertical-wrap.padded-right {
+    padding-right: calc(var(--s-marge) - 9px) !important;
+}
+
+/* Laisse sa place à la colonne de lettres */
+.padded-right-withalphapicker.padded-right-withalphapicker {
+    padding-right: calc(var(--s-marge) + 24px) !important;
+}
+
+.page:has(.alphaPicker-fixed-right) .itemsContainer.vertical-wrap {
+    padding-right: calc(var(--s-marge) + 16px) !important;
+}
+
+.alphaPicker-fixed-right > .MuiPaper-root {
+    background: none;
+}
+
+.cardBox-bottompadded {
+    margin-bottom: .6em !important;
+}
+
+.cardScalable {
+    border-radius: var(--s-r-carte);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, .34);
+    transition: transform .42s var(--s-courbe), box-shadow .42s var(--s-courbe);
+}
+
+/* Fin liseré lumineux, comme une tranche de verre */
+.cardScalable::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 .75px rgba(255, 255, 255, .14);
+    pointer-events: none;
+}
+
+.cardBox:not(.visualCardBox) .cardPadder {
+    background: var(--s-fond-2);
+    box-shadow: none;
+}
+
+.cardContent-shadow {
+    box-shadow: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    html:not(.layout-tv) .card-hoverable:hover {
+        z-index: 3;
+    }
+
+    html:not(.layout-tv) .card-hoverable:hover .cardScalable {
+        transform: scale(var(--s-zoom));
+        box-shadow: 0 22px 46px rgba(0, 0, 0, .58);
+    }
+}
+
+/* Survol : dégradé léger et boutons en verre */
+.cardOverlayContainer {
+    background: linear-gradient(180deg, rgba(0, 0, 0, .05), rgba(0, 0, 0, .5));
+    transition: opacity .25s;
+}
+
+.cardOverlayContainer > .cardOverlayFab-primary {
+    background: rgba(255, 255, 255, .92) !important;
+    box-shadow: 0 6px 22px rgba(0, 0, 0, .4);
+}
+
+.cardOverlayContainer > .cardOverlayFab-primary .cardOverlayButtonIcon {
+    color: #000;
+}
+
+.cardOverlayContainer > .cardOverlayFab-primary:hover {
+    transform: scale(1.1);
+}
+
+.cardOverlayButton-br .cardOverlayButton:hover {
+    background: rgba(255, 255, 255, .22);
+    color: #fff;
+}
+
+.cardOverlayButton:not(.cardOverlayButton-hover) .cardOverlayButtonIcon {
+    background: rgba(20, 20, 22, .6) !important;
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+}
+
+/* Boutons de lecture des grilles : même pastille partout */
+.cardScalable > .cardOverlayButton-br.MuiButtonGroup-root .MuiSvgIcon-root,
+.cardScalable .cardOverlayButton-br:not(.flex) .MuiSvgIcon-root {
+    box-sizing: content-box;
+    padding: 5px;
+    border-radius: 50%;
+    background: rgba(20, 20, 22, .6);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    font-size: 1.25rem;
+    color: #fff;
+}
+
+/* Mobile : le bouton remonte quand il y a une barre de progression */
+.cardScalable:has(.itemProgressBar, .itemLinearProgress) .cardOverlayButton-br {
+    bottom: 16px;
+}
+
+/* Textes alignés à gauche */
+.cardText {
+    display: var(--s-titres-cartes);
+    position: relative;                   /* au-dessus de l'ombre au survol */
+    z-index: 1;
+    padding: 1px 2px;
+    font-size: .93em;
+    font-weight: 550;
+    color: var(--s-texte);
+}
+
+.cardText-first {
+    padding-top: .7em;
+}
+
+.cardText-secondary {
+    font-size: .85em;
+    font-weight: 400;
+    color: var(--s-texte-2);
+}
+
+.cardTextCentered,
+.cardTextCentered > .textActionButton {
+    text-align: start !important;
+}
+
+.textActionButton:hover {
+    text-decoration: none;
+    color: #fff;
+}
+
+/* Progression : trait arrondi détaché du bord */
+.innerCardFooterClear {
+    left: 10px;
+    right: 10px;
+    bottom: 10px;
+    max-width: none;
+    border-radius: 99px;
+}
+
+.itemProgressBar {
+    height: 5px;
+    border-radius: 99px;
+    overflow: hidden;
+    background: rgba(255, 255, 255, .32);
+}
+
+.itemProgressBarForeground {
+    border-radius: 99px;
+    background: var(--s-accent);
+}
+
+/* Pastilles */
+.cardIndicators {
+    top: 8px;
+    right: 8px;
+}
+
+.countIndicator,
+.playedIndicator,
+.mediaSourceIndicator,
+.videoIndicator {
+    background: rgba(20, 20, 22, .6);
+    color: #fff;
+    -webkit-backdrop-filter: blur(12px) saturate(160%);
+    backdrop-filter: blur(12px) saturate(160%);
+    box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .22);
+    font-weight: 600;
+}
+
+.playedIndicator > svg,
+.countIndicator > svg {
+    fill: #fff;
+}
+
+.mediaSourceIndicator {
+    top: 8px;
+    left: 8px;
+}
+
+/* Même barre dans les bibliothèques, dessinées par un autre composant */
+.itemLinearProgress.itemLinearProgress {
+    left: 10px;
+    right: 10px;
+    bottom: 10px;
+    width: auto;
+    height: 5px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, .32);
+}
+
+.itemLinearProgress .MuiLinearProgress-bar {
+    border-radius: 99px;
+    background: var(--s-accent);
+}
+
+/* Rangée "Continuer de regarder" plus généreuse */
+@media (min-width: 900px) {
+    html:not(.layout-tv) .homeSectionsContainer > .verticalSection .overflowBackdropCard[data-positionticks] {
+        width: 26vw;
+    }
+}
+
+@media (min-width: 1600px) {
+    html:not(.layout-tv) .homeSectionsContainer > .verticalSection .overflowBackdropCard[data-positionticks] {
+        width: 21.5vw;
+    }
+}
+
+/* Acteurs : portraits ronds */
+:is(.personCard, .card[data-type="Person"]) .cardPadder {
+    padding-bottom: 100%;
+}
+
+:is(.personCard, .card[data-type="Person"]) .cardScalable,
+:is(.personCard, .card[data-type="Person"]) .cardPadder,
+:is(.personCard, .card[data-type="Person"]) .cardImageContainer,
+:is(.personCard, .card[data-type="Person"]) .cardOverlayContainer {
+    border-radius: 50% !important;
+}
+
+:is(.personCard, .card[data-type="Person"]) .cardImageContainer {
+    background-position: center 18%;
+}
+
+:is(.personCard, .card[data-type="Person"]) .cardText {
+    text-align: center !important;
+}
+
+:is(.personCard, .card[data-type="Person"]) .cardText .textActionButton {
+    text-align: center !important;
+}
+
+:is(.personCard, .card[data-type="Person"]) .cardOverlayButton-br {
+    right: 50%;
+    transform: translateX(50%);
+}
+
+html:not(.layout-tv) :is(.personCard, .card[data-type="Person"]).overflowPortraitCard {
+    width: clamp(112px, 11vw, 190px);
+}
+
+/* Lettres sur le côté */
+.alphaPicker,
+.alphaPicker-fixed {
+    font-size: .8em;
+}
+
+.alphaPickerButton {
+    border-radius: 99px;
+    color: var(--s-texte-3);
+}
+
+.alphaPickerButton:hover,
+.alphaPickerButton-selected {
+    color: var(--s-texte);
+}
+
+.MuiToggleButtonGroup-root {
+    border-radius: 99px;
+}
+
+
+/* =====================================================================
+   7. FICHES
+   Trois cas, choisis tout seuls :
+     A. grande image en fond        -> affichage cinéma
+     B. mobile ou fenêtre étroite   -> image en tête, texte centré
+     C. aucune image (acteur, etc.) -> affiche à gauche
+   ===================================================================== */
+.detailRibbon {
+    background: none;
+}
+
+.itemMiscInfo {
+    font-size: .98em;
+    font-weight: 500;
+    color: var(--s-texte-2);
+}
+
+.mediaInfoText,
+.mediaInfoOfficialRating {
+    padding: .06em .45em;
+    border-color: currentColor;
+    border-radius: 5px;
+    font-size: .82em;
+    font-weight: 600;
+    opacity: .9;
+}
+
+.overview {
+    font-size: 1.06em;
+    line-height: 1.5;
+    color: var(--s-texte);
+}
+
+.tagline {
+    margin: 0 0 .5em;
+    font-size: 1.12em;
+    font-weight: 600;
+}
+
+.itemTags,
+.itemExternalLinks {
+    color: var(--s-texte-3);
+}
+
+.detailsGroupItem .label {
+    color: var(--s-texte-3);
+}
+
+/* --- Boutons d'action --- */
+.mainDetailButtons {
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.detailButton.detailButton {
+    width: 46px;
+    height: 46px;
+    padding: 0 !important;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, .17);
+    -webkit-backdrop-filter: blur(var(--s-flou)) saturate(160%);
+    backdrop-filter: blur(var(--s-flou)) saturate(160%);
+    color: #fff;
+    transition: background .25s, transform .3s var(--s-courbe);
+}
+
+.detailButton.detailButton:hover {
+    background: rgba(255, 255, 255, .3);
+    color: #fff;
+}
+
+.detailButton-icon {
+    font-size: 1.45em !important;
+}
+
+/* Lecture : grand bouton plein, libellé repris de Jellyfin donc déjà traduit */
+.detailButton.btnPlay.btnPlay {
+    flex-direction: row;
+    gap: .35em;
+    width: auto;
+    min-width: 168px;
+    padding: 0 1.7em 0 1.25em !important;
+    background: var(--s-accent);
+    color: var(--s-sur-accent);
+    font-size: 1.04em;
+    font-weight: 650;
+}
+
+.detailButton.btnPlay.btnPlay::after {
+    content: attr(title);
+}
+
+.detailButton.btnPlay.btnPlay:hover {
+    background: var(--s-accent);
+    color: var(--s-sur-accent);
+    transform: scale(1.03);
+}
+
+.playstatebutton-icon-played {
+    color: var(--s-oui);
+}
+
+.ratingbutton-icon-withrating {
+    color: var(--s-coeur);
+}
+
+/* --- Choix de version, audio et sous-titres --- */
+.trackSelections {
+    margin: .4em 0 1em;
+}
+
+.trackSelections .selectContainer {
+    align-items: center;
+    margin-bottom: .45em !important;
+}
+
+.trackSelections .selectLabel {
+    color: var(--s-texte-3);
+}
+
+.trackSelections .detailTrackSelect:not(:disabled) {
+    padding: .38em 2em .38em .8em;
+    border-radius: 9px;
+    border-width: 0;
+    background: rgba(255, 255, 255, .12);
+}
+
+.detailVerticalSection {
+    margin-bottom: 1.8em;
+}
+
+.detailSection .nextUpSection {
+    margin-top: 1.2em;
+}
+
+.detailSection .itemsContainer.vertical-wrap {
+    margin: 0 -9px;
+}
+
+/* --------------------------------------------- A. affichage cinéma --- */
+#reactRoot:has(.itemDetailPage:not(.hide)) .backgroundContainer.withBackdrop {
+    background:
+        linear-gradient(180deg, rgba(0, 0, 0, .35), transparent 22%),
+        linear-gradient(90deg, rgba(0, 0, 0, .82), rgba(0, 0, 0, .48) 34%, transparent 66%),
+        linear-gradient(180deg, transparent 42%, rgba(0, 0, 0, .75) 82%, var(--s-fond) 100%);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+}
+
+#reactRoot:has(> .withBackdrop) .itemDetailPage .itemBackdrop {
+    display: none;
+}
+
+#reactRoot:has(> .withBackdrop) .itemDetailPage .detailPageWrapperContainer {
+    display: block;
+    margin-top: 0;
+    background: none;
+}
+
+#reactRoot:has(> .withBackdrop) .itemDetailPage .detailPagePrimaryContainer {
+    padding-top: 36vh;
+    min-height: calc(100vh - 150px);
+    box-sizing: border-box;
+}
+
+#reactRoot:has(> .withBackdrop) .itemDetailPage:not(:has(.detailImageContainer .squareCard)) > .detailLogo:not(.hide) {
+    display: block;
+    top: 11vh;
+    left: var(--s-marge);
+    right: auto;
+    width: min(36vw, 540px);
+    height: 22vh;
+    background-position: left bottom;
+    filter: drop-shadow(0 4px 22px rgba(0, 0, 0, .45));
+}
+
+#reactRoot:has(> .withBackdrop) .itemDetailPage .detailRibbon {
+    display: block;
+    height: auto;
+    margin: 0;
+    padding: 0 var(--s-marge) !important;
+}
+
+#reactRoot:has(> .withBackdrop) .itemDetailPage h1.itemName,
+#reactRoot:has(> .withBackdrop) .itemDetailPage h1.parentName {
+    margin: 0 0 .22em;
+    max-width: 16ch;
+    font-size: clamp(2.4rem, 4.4vw, 4.6rem);
+    font-weight: 750;
+    line-height: 1.04;
+    letter-spacing: -.032em;
+    white-space: normal;
+    text-wrap: balance;
+}
+
+#reactRoot:has(> .withBackdrop) .itemDetailPage h3.itemName {
+    margin: 0 0 .5em;
+    padding: 0;
+    font-size: clamp(1.25rem, 1.7vw, 1.8rem);
+    font-weight: 650;
+    white-space: normal;
+}
+
+#reactRoot:has(> .withBackdrop) .itemDetailPage h3.itemName a {
+    padding: 0;
+}
+
+/* Un logo remplace le titre, qui reste lu par les lecteurs d'écran */
+#reactRoot:has(> .withBackdrop) .itemDetailPage:has(> .detailLogo:not(.hide)):not(:has(.detailImageContainer .squareCard)) :is(h1.itemName, h1.parentName) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+}
+
+#reactRoot:has(> .withBackdrop) .itemDetailPage .mainDetailButtons {
+    margin: 1.15em 0 1.3em;
+    font-size: 1rem;
+}
+
+/* L'affiche s'efface, sauf pour les pochettes carrées (musique) */
+#reactRoot:has(> .withBackdrop) .itemDetailPage .detailImageContainer:not(:has(.squareCard)) {
+    display: none;
+}
+
+#reactRoot:has(> .withBackdrop) .itemDetailPage .detailPagePrimaryContent {
+    padding: 0 var(--s-marge) !important;
+}
+
+#reactRoot:has(> .withBackdrop) .itemDetailPage .detailPagePrimaryContent > .detailSection {
+    display: grid;
+    grid-template-columns: minmax(0, 44rem) minmax(0, 1fr);
+    column-gap: 6vw;
+}
+
+#reactRoot:has(> .withBackdrop) .itemDetailPage .detailPagePrimaryContent > .detailSection > * {
+    grid-column: 1 / -1;
+    min-width: 0;
+}
+
+#reactRoot:has(> .withBackdrop) .itemDetailPage .detailSection > .detailSectionContent {
+    grid-column: 1;
+    grid-row: 1;
+}
+
+#reactRoot:has(> .withBackdrop) .itemDetailPage .detailSection > .trackSelections {
+    grid-column: 1;
+    grid-row: 2;
+}
+
+#reactRoot:has(> .withBackdrop) .itemDetailPage .detailSection > .itemDetailsGroup {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: start;
+    justify-self: end;
+    width: min(100%, 24rem);
+    margin: 0;
+}
+
+#reactRoot:has(> .withBackdrop) .itemDetailPage .detailSectionContent > p:empty,
+#reactRoot:has(> .withBackdrop) .itemDetailPage .detailSectionContent > :first-child {
+    margin-top: 0;
+}
+
+#reactRoot:has(> .withBackdrop) .itemDetailPage .detail-clamp-text {
+    -webkit-line-clamp: 4;
+}
+
+.detailPageSecondaryContainer {
+    padding-top: .5em;
+}
+
+/* Musique : pochette posée à gauche du texte */
+#reactRoot:has(> .withBackdrop) .itemDetailPage:has(.detailImageContainer .squareCard) .detailPagePrimaryContainer {
+    padding-top: 14vh;
+}
+
+/* ------------------------------------- B. mobile et fenêtre étroite --- */
+#reactRoot:not(:has(> .withBackdrop)) .itemDetailPage > .itemBackdrop[style*="url("] {
+    height: 62vh;
+    margin-top: 0 !important;
+    background-attachment: scroll;
+    background-position: center top;
+    -webkit-mask-image: linear-gradient(180deg, #000 48%, transparent 98%);
+    mask-image: linear-gradient(180deg, #000 48%, transparent 98%);
+}
+
+#reactRoot:not(:has(> .withBackdrop)) .itemDetailPage > .itemBackdrop::before {
+    background: linear-gradient(180deg, rgba(0, 0, 0, .4), transparent 24%) !important;
+}
+
+#reactRoot:not(:has(> .withBackdrop)) .itemDetailPage:has(> .itemBackdrop[style*="url("]) .detailImageContainer:not(:has(.squareCard)) {
+    display: none;
+}
+
+#reactRoot:not(:has(> .withBackdrop)) .itemDetailPage:has(> .itemBackdrop[style*="url("]) .detailPageWrapperContainer {
+    margin-top: -15vh;
+    background: none;
+}
+
+#reactRoot:not(:has(> .withBackdrop)) .itemDetailPage:has(> .itemBackdrop[style*="url("]):not(:has(.detailImageContainer .squareCard)) > .detailLogo:not(.hide) {
+    display: block;
+    top: 26vh;
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    width: min(74vw, 420px);
+    height: 19vh;
+    background-position: center bottom;
+    filter: drop-shadow(0 3px 18px rgba(0, 0, 0, .5));
+}
+
+#reactRoot:not(:has(> .withBackdrop)) .itemDetailPage:has(> .itemBackdrop[style*="url("]):has(> .detailLogo:not(.hide)):not(:has(.detailImageContainer .squareCard)) :is(h1.itemName, h1.parentName) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+}
+
+#reactRoot:not(:has(> .withBackdrop)) .itemDetailPage:has(> .itemBackdrop[style*="url("]) .detailRibbon {
+    display: block;
+    height: auto;
+    margin: 0;
+    padding: 0 var(--s-marge) !important;
+    text-align: center;
+}
+
+#reactRoot:not(:has(> .withBackdrop)) .itemDetailPage:has(> .itemBackdrop[style*="url("]) .infoWrapper,
+#reactRoot:not(:has(> .withBackdrop)) .itemDetailPage:has(> .itemBackdrop[style*="url("]) .mainDetailButtons {
+    padding-left: 0 !important;
+    justify-content: center;
+}
+
+#reactRoot:not(:has(> .withBackdrop)) .itemDetailPage:has(> .itemBackdrop[style*="url("]) .itemMiscInfo {
+    justify-content: center;
+}
+
+#reactRoot:not(:has(> .withBackdrop)) .itemDetailPage:has(> .itemBackdrop[style*="url("]) .detailPagePrimaryContent {
+    padding: 0 var(--s-marge) !important;
+}
+
+#reactRoot:not(:has(> .withBackdrop)) .itemDetailPage:has(> .itemBackdrop[style*="url("]) .detailPagePrimaryContent > .detailSection {
+    display: flex;
+    flex-direction: column;
+}
+
+#reactRoot:not(:has(> .withBackdrop)) .itemDetailPage:has(> .itemBackdrop[style*="url("]) .detailSection > * {
+    min-width: 0;
+}
+
+#reactRoot:not(:has(> .withBackdrop)) .itemDetailPage:has(> .itemBackdrop[style*="url("]) .detailSection > .detailSectionContent {
+    order: -2;
+}
+
+#reactRoot:not(:has(> .withBackdrop)) .itemDetailPage:has(> .itemBackdrop[style*="url("]) .detailSection > .trackSelections {
+    order: -1;
+    width: 100%;
+}
+
+#reactRoot:not(:has(> .withBackdrop)) .itemDetailPage h1.itemName,
+#reactRoot:not(:has(> .withBackdrop)) .itemDetailPage h1.parentName {
+    font-size: clamp(1.9rem, 7.4vw, 2.8rem);
+    font-weight: 750;
+    line-height: 1.08;
+    letter-spacing: -.028em;
+    text-wrap: balance;
+}
+
+/* Tablette : la barre est en haut, l'image passe dessous */
+@media (min-width: 900px) {
+    .layout-mobile #reactRoot .itemDetailPage > .itemBackdrop[style*="url("] {
+        margin-top: -68px !important;
+        background-position: center 20%;
+    }
+
+    .layout-mobile #reactRoot .itemDetailPage:has(> .itemBackdrop[style*="url("]) > .detailLogo:not(.hide) {
+        top: calc(26vh - 74px) !important;
+    }
+
+    .layout-mobile #reactRoot .itemDetailPage:has(> .itemBackdrop[style*="url("]) .detailSection > :is(.detailSectionContent, .trackSelections, .itemDetailsGroup) {
+        width: 100%;
+        max-width: 46rem;
+        margin-left: auto;
+        margin-right: auto;
+    }
+}
+
+/* Bouton Lecture sur toute la largeur du téléphone */
+@media (max-width: 600px) {
+    .itemDetailPage .detailButton.btnPlay.btnPlay {
+        flex: 1 0 100%;
+        max-width: 380px;
+        height: 50px;
+        order: -1;
+    }
+
+    .detail-clamp-text {
+        -webkit-line-clamp: 4;
+    }
+}
+
+/* ------------------------------------------------ C. sans grande image --- */
+html:not(.layout-mobile) #reactRoot:not(:has(> .withBackdrop)) .itemDetailPage:not(:has(> .itemBackdrop[style*="url("])),
+html:not(.layout-mobile) #reactRoot:has(> .withBackdrop) .itemDetailPage:has(.detailImageContainer .squareCard) {
+    --s-pochette: clamp(180px, 22vw, 330px);
+    --s-decalage: calc(var(--s-marge) + var(--s-pochette) + 3vw);
+}
+
+html:not(.layout-mobile) #reactRoot:not(:has(> .withBackdrop)) .itemDetailPage:not(:has(> .itemBackdrop[style*="url("])) > .itemBackdrop {
+    height: 7vh;
+}
+
+html:not(.layout-mobile) #reactRoot:not(:has(> .withBackdrop)) .itemDetailPage:not(:has(> .itemBackdrop[style*="url("])) .detailPagePrimaryContainer {
+    min-height: calc(var(--s-pochette) * 1.5 + 20px);
+}
+
+html:not(.layout-mobile) #reactRoot:not(:has(> .withBackdrop)) .itemDetailPage:not(:has(> .itemBackdrop[style*="url("])):has(.detailImageContainer .squareCard) .detailPagePrimaryContainer {
+    min-height: calc(var(--s-pochette) + 20px);
+}
+
+html:not(.layout-mobile) #reactRoot:not(:has(> .withBackdrop)) .itemDetailPage:not(:has(> .itemBackdrop[style*="url("])) .detailImageContainer .card,
+html:not(.layout-mobile) #reactRoot:has(> .withBackdrop) .itemDetailPage:has(.detailImageContainer .squareCard) .detailImageContainer .card {
+    position: absolute;
+    top: auto;
+    left: var(--s-marge);
+    float: none;
+    width: var(--s-pochette);
+    max-width: none;
+    max-height: none;
+    margin: 0;
+}
+
+html:not(.layout-mobile) #reactRoot:not(:has(> .withBackdrop)) .itemDetailPage:not(:has(> .itemBackdrop[style*="url("])) .detailRibbon,
+html:not(.layout-mobile) #reactRoot:has(> .withBackdrop) .itemDetailPage:has(.detailImageContainer .squareCard) .detailRibbon {
+    display: block;
+    height: auto;
+    margin: 0;
+    padding: 0 var(--s-marge) 0 var(--s-decalage) !important;
+}
+
+html:not(.layout-mobile) #reactRoot:not(:has(> .withBackdrop)) .itemDetailPage:not(:has(> .itemBackdrop[style*="url("])) .detailPagePrimaryContent,
+html:not(.layout-mobile) #reactRoot:has(> .withBackdrop) .itemDetailPage:has(.detailImageContainer .squareCard) .detailPagePrimaryContent {
+    padding: 0 var(--s-marge) 0 var(--s-decalage) !important;
+}
+
+html:not(.layout-mobile) #reactRoot:not(:has(> .withBackdrop)) .itemDetailPage:not(:has(> .itemBackdrop[style*="url("])) .detailSectionContent {
+    max-width: 46rem;
+}
+
+html:not(.layout-mobile) #reactRoot:not(:has(> .withBackdrop)) .itemDetailPage h1.itemName,
+html:not(.layout-mobile) #reactRoot:not(:has(> .withBackdrop)) .itemDetailPage h1.parentName {
+    margin: 0 0 .2em;
+    font-size: clamp(2.2rem, 3.8vw, 3.8rem);
+    white-space: normal;
+}
+
+.itemDetailImage,
+.detailImageContainer .cardScalable {
+    border-radius: 16px;
+}
+
+.detailImageContainer .card {
+    filter: none !important;
+}
+
+
+/* Pochettes et portraits sur téléphone : centrés au-dessus du nom */
+.layout-mobile .itemDetailPage:not(:has(> .itemBackdrop[style*="url("])) > .itemBackdrop {
+    height: calc(28px + env(safe-area-inset-top)) !important;
+    margin-top: 0 !important;
+}
+
+.layout-mobile #reactRoot .itemDetailPage > .itemBackdrop[style*="url("]:has(~ .detailPageWrapperContainer .squareCard) {
+    height: 44vh;
+    filter: blur(30px) brightness(.7);
+}
+
+.layout-mobile #reactRoot .itemDetailPage:has(> .itemBackdrop[style*="url("]):has(.detailImageContainer .squareCard) .detailPageWrapperContainer {
+    margin-top: -36vh;
+}
+
+.layout-mobile .itemDetailPage .infoWrapper .detailImageContainer .card {
+    position: static;
+    float: none;
+    width: min(58vw, 270px);
+    max-width: none;
+    max-height: none;
+    margin: 0 auto 1.3rem;
+    box-sizing: border-box;
+}
+
+.layout-mobile .itemDetailPage .infoWrapper,
+.layout-mobile .itemDetailPage .mainDetailButtons {
+    padding-left: 0 !important;
+}
+
+.layout-mobile .itemDetailPage .detailRibbon {
+    padding: 0 var(--s-marge) !important;
+}
+
+/* Portrait d'acteur en rond */
+.layout-mobile .itemDetailPage:has(#itemBirthday:not(:empty), #itemBirthLocation:not(:empty)) .infoWrapper .detailImageContainer .card .cardScalable,
+.layout-mobile .itemDetailPage:has(#itemBirthday:not(:empty), #itemBirthLocation:not(:empty)) .infoWrapper .detailImageContainer .card .cardImageContainer,
+.layout-mobile .itemDetailPage:has(#itemBirthday:not(:empty), #itemBirthLocation:not(:empty)) .infoWrapper .detailImageContainer .card .cardPadder {
+    border-radius: 50%;
+}
+
+.layout-mobile .trackSelections .selectContainer .selectLabel {
+    flex-basis: 6.4em;
+}
+
+
+/* =====================================================================
+   8. LISTES ET ÉPISODES
+   ===================================================================== */
+.listItem {
+    border-radius: 12px;
+}
+
+.listItem:hover,
+.listItem:focus {
+    background: rgba(255, 255, 255, .08);
+}
+
+.listItem-border {
+    border-color: rgba(255, 255, 255, .08);
+}
+
+.listItemBodyText {
+    color: var(--s-texte);
+    font-weight: 500;
+}
+
+.listItemBodyText.secondary,
+.listItem .secondary {
+    color: var(--s-texte-2);
+    font-weight: 400;
+}
+
+.listItemImage {
+    border-radius: 8px;
+}
+
+.listItemImageButton:hover {
+    background: rgba(255, 255, 255, .92);
+    color: #000 !important;
+}
+
+.listItemIcon:not(.listItemIcon-transparent) {
+    background: rgba(255, 255, 255, .14);
+    color: var(--s-texte);
+}
+
+.paperList,
+.visualCardBox {
+    background: rgba(255, 255, 255, .07);
+    border-radius: 14px;
+    overflow: hidden;
+}
+
+/* Épisodes d'une saison : grandes vignettes, titre et résumé dessous */
+html:not(.layout-tv) #childrenContent > .vertical-list:has(> [data-type="Episode"]) {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: var(--s-episodes);
+    gap: 26px 20px;
+    margin: 0 calc(var(--s-marge) * -1);
+    padding: 6px var(--s-marge) 16px !important;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scroll-padding-left: var(--s-marge);
+    scrollbar-width: thin;
+}
+
+html:not(.layout-tv) #childrenContent .listItem[data-type="Episode"] {
+    flex: 0 0 auto;
+    width: clamp(250px, 23vw, 420px);
+    display: block;
+    padding: 0;
+    background: none;
+    border: 0;
+    scroll-snap-align: start;
+}
+
+html:not(.layout-tv) #childrenContent [data-type="Episode"] .listItem-content {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    height: 100%;
+}
+
+html:not(.layout-tv) #childrenContent [data-type="Episode"] .listItemImage {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    margin: 0 !important;
+    border-radius: var(--s-r-carte);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, .34), inset 0 0 0 .75px rgba(255, 255, 255, .14);
+    overflow: hidden;
+}
+
+html:not(.layout-tv) #childrenContent [data-type="Episode"] .listItemImageButton {
+    font-size: 1.25em !important;
+    background: rgba(20, 20, 22, .55);
+    color: #fff;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    html:not(.layout-tv) #childrenContent [data-type="Episode"] .listItemImageButton {
+        opacity: 0;
+    }
+
+    html:not(.layout-tv) #childrenContent [data-type="Episode"]:hover .listItemImageButton,
+    html:not(.layout-tv) #childrenContent [data-type="Episode"]:focus-within .listItemImageButton {
+        opacity: 1;
+    }
+}
+
+html:not(.layout-tv) #childrenContent [data-type="Episode"] .listItemBody {
+    flex: 1 1 auto;
+    padding: .8em 2px .2em !important;
+}
+
+html:not(.layout-tv) #childrenContent [data-type="Episode"] .listItemBodyText:first-child {
+    font-size: 1.04em;
+    font-weight: 650;
+    white-space: normal;
+}
+
+html:not(.layout-tv) #childrenContent [data-type="Episode"] .listItem-overview {
+    display: -webkit-box !important;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    margin-top: .3em;
+    font-size: .92em;
+    line-height: 1.42;
+}
+
+html:not(.layout-tv) #childrenContent [data-type="Episode"] .listItem-overview p {
+    margin: 0;
+}
+
+html:not(.layout-tv) #childrenContent [data-type="Episode"] .listItem-bottomoverview,
+html:not(.layout-tv) #childrenContent [data-type="Episode"] .endsAt {
+    display: none !important;
+}
+
+html:not(.layout-tv) #childrenContent [data-type="Episode"] .listViewUserDataButtons {
+    margin-left: -8px;
+    color: var(--s-texte-2);
+}
+
+.listItemButton {
+    color: var(--s-texte-2);
+}
+
+
+/* =====================================================================
+   9. MUSIQUE ET BARRE DE LECTURE
+   ===================================================================== */
+.appfooter {
+    background: none;
+    pointer-events: none;
+}
+
+.appfooter > * {
+    pointer-events: auto;
+}
+
+.nowPlayingBar {
+    max-width: 1320px;
+    margin: 0 auto calc(14px + env(safe-area-inset-bottom));
+    width: calc(100% - 28px);
+    border-radius: 18px;
+    background: var(--s-verre-fort);
+    -webkit-backdrop-filter: blur(var(--s-flou)) saturate(180%);
+    backdrop-filter: blur(var(--s-flou)) saturate(180%);
+    box-shadow: inset 0 0 0 .5px var(--s-lisere), 0 14px 44px rgba(0, 0, 0, .5);
+    color: var(--s-texte);
+}
+
+.nowPlayingBar-hidden {
+    transform: translate3d(0, 160%, 0);
+}
+
+.nowPlayingBarPositionContainer {
+    left: 14px;
+    right: 14px;
+}
+
+.nowPlayingBar .nowPlayingImage {
+    margin-left: 10px;
+    border-radius: 8px;
+    background-size: cover;
+    width: 2.95em;
+}
+
+.nowPlayingBarText {
+    font-weight: 600;
+}
+
+@media (max-width: 1500px) {
+    .nowPlayingBarCenter .nowPlayingBarCurrentTime {
+        display: none !important;
+    }
+}
+
+@media (max-width: 899.95px) {
+    body:not(.dashboardDocument) .nowPlayingBar {
+        margin-bottom: calc(82px + env(safe-area-inset-bottom));
+    }
+}
+
+/* Curseurs */
+.mdl-slider::-webkit-slider-thumb {
+    background: #fff;
+    box-shadow: 0 1px 6px rgba(0, 0, 0, .5);
+}
+
+.mdl-slider::-moz-range-thumb {
+    background: #fff;
+}
+
+.mdl-slider-background-flex {
+    height: 5px;
+    margin-top: -2.5px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, .26);
+}
+
+.mdl-slider-background-lower {
+    background: #fff;
+    border-radius: 99px;
+}
+
+.mdl-slider-background-upper {
+    background: rgba(255, 255, 255, .22);
+}
+
+.sliderMarker.watched {
+    background: rgba(0, 0, 0, .45);
+}
+
+.sliderBubble {
+    overflow: hidden;
+    border-radius: 12px;
+    background: var(--s-verre-fort);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, .5);
+}
+
+.lyricsLine {
+    font-size: 1.35em;
+    font-weight: 700;
+}
+
+
+/* =====================================================================
+   10. LECTEUR VIDÉO
+   ===================================================================== */
+.videoOsdBottom {
+    padding-top: 9em;
+    background: linear-gradient(0deg, rgba(0, 0, 0, .82), rgba(0, 0, 0, .42) 52%, transparent);
+}
+
+.skinHeader-withBackground.osdHeader {
+    background: linear-gradient(180deg, rgba(0, 0, 0, .6), transparent) !important;
+}
+
+.osdHeader .headerButton {
+    background: rgba(40, 40, 44, .5);
+    -webkit-backdrop-filter: blur(var(--s-flou));
+    backdrop-filter: blur(var(--s-flou));
+}
+
+.osdControls {
+    padding: 0 var(--s-marge);
+}
+
+.osdTextContainer {
+    padding-left: 0;
+}
+
+.osdTitle {
+    font-size: clamp(1.25rem, 2vw, 1.9rem);
+    font-weight: 700;
+}
+
+.osdSecondaryMediaInfo {
+    padding-left: 0 !important;
+    color: var(--s-texte-2);
+}
+
+.osdPositionText,
+.osdDurationText,
+.endsAtText {
+    font-variant-numeric: tabular-nums;
+    font-size: .92em;
+    font-weight: 500;
+    color: var(--s-texte-2);
+}
+
+.videoOsdBottom .paper-icon-button-light {
+    color: #fff;
+}
+
+.videoOsdBottom .paper-icon-button-light:hover:not(:disabled) {
+    background: rgba(255, 255, 255, .2);
+    color: #fff;
+}
+
+/* Lecture, retour et avance rapides au centre de l'écran */
+html:not(.layout-tv) .videoOsdBottom .osdControls {
+    position: static;
+}
+
+html:not(.layout-tv) .videoOsdBottom .buttons > div[dir="ltr"] {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    display: flex;
+    align-items: center;
+    gap: clamp(10px, 2.4vw, 34px);
+}
+
+html:not(.layout-tv) .videoOsdBottom .buttons > div[dir="ltr"] .paper-icon-button-light {
+    width: 58px;
+    height: 58px;
+    margin: 0;
+    padding: 0;
+    background: rgba(30, 30, 34, .5);
+    -webkit-backdrop-filter: blur(var(--s-flou)) saturate(170%);
+    backdrop-filter: blur(var(--s-flou)) saturate(170%);
+    box-shadow: inset 0 0 0 .5px var(--s-lisere);
+}
+
+html:not(.layout-tv) .videoOsdBottom .buttons > div[dir="ltr"] .btnPause {
+    width: 84px;
+    height: 84px;
+    font-size: 1.5em;
+}
+
+html:not(.layout-tv) .videoOsdBottom .buttons > div[dir="ltr"] .paper-icon-button-light:hover:not(:disabled) {
+    background: rgba(255, 255, 255, .26);
+    transform: scale(1.06);
+}
+
+@media (max-width: 800px) {
+    html:not(.layout-tv) .videoOsdBottom .buttons > div[dir="ltr"] .btnRewind,
+    html:not(.layout-tv) .videoOsdBottom .buttons > div[dir="ltr"] .btnFastForward {
+        display: inline-flex !important;
+    }
+
+    html:not(.layout-tv) .videoOsdBottom .buttons > div[dir="ltr"] .paper-icon-button-light {
+        width: 48px;
+        height: 48px;
+    }
+
+    html:not(.layout-tv) .videoOsdBottom .buttons > div[dir="ltr"] .btnPause {
+        width: 70px;
+        height: 70px;
+    }
+}
+
+/* Passer l'intro, épisode suivant */
+.skip-button {
+    border: 0;
+    border-radius: 99px;
+    padding: .8em 1.5em;
+    background: rgba(255, 255, 255, .94);
+    color: #000;
+    font-weight: 650;
+}
+
+.skip-button:hover {
+    background: #fff;
+}
+
+.upNextContainer,
+.upNextDialog {
+    border-radius: var(--s-r-panneau);
+}
+
+.upNextDialog-button.btnStartNow {
+    background: #fff;
+    color: #000;
+}
+
+.upNextContainer {
+    background: var(--s-verre-fort);
+    -webkit-backdrop-filter: blur(var(--s-flou)) saturate(180%);
+    backdrop-filter: blur(var(--s-flou)) saturate(180%);
+}
+
+.iconOsd {
+    border-radius: var(--s-r-panneau);
+    background: var(--s-verre-fort);
+}
+
+.playerStats {
+    border-radius: 14px;
+    background: rgba(20, 20, 22, .8);
+}
+
+
+/* =====================================================================
+   11. MENUS, DIALOGUES, FORMULAIRES
+   ===================================================================== */
+.dialog:not(.dialog-fullscreen):not(.dialog-fixedSize),
+.MuiMenu-paper.MuiMenu-paper,
+.MuiPopover-paper.MuiPopover-paper,
+.MuiDialog-paper.MuiDialog-paper {
+    border-radius: 16px !important;
+    background: var(--s-verre-fort);
+    background-image: none;
+    -webkit-backdrop-filter: blur(calc(var(--s-flou) * 1.4)) saturate(180%);
+    backdrop-filter: blur(calc(var(--s-flou) * 1.4)) saturate(180%);
+    box-shadow: inset 0 0 0 .5px var(--s-lisere), 0 24px 70px rgba(0, 0, 0, .6);
+    color: var(--s-texte);
+}
+
+.dialog-fullscreen,
+.dialog-fixedSize {
+    background: var(--s-fond-2);
+}
+
+.dialogBackdropOpened {
+    opacity: .55;
+}
+
+.formDialogHeader:not(.formDialogHeader-clear),
+.formDialogFooter:not(.formDialogFooter-clear),
+.collapseContent {
+    background: transparent;
+}
+
+.actionSheetContent {
+    padding: 6px !important;
+}
+
+.actionSheetMenuItem {
+    border-radius: 10px;
+    min-height: 42px;
+}
+
+.actionSheetMenuItem:hover,
+.actionSheetMenuItem:focus,
+.MuiMenuItem-root:hover {
+    background: rgba(255, 255, 255, .13);
+}
+
+.actionsheetMenuItemIcon {
+    color: var(--s-texte-2);
+}
+
+.actionsheetDivider {
+    margin: 6px 10px;
+}
+
+.MuiMenu-list {
+    padding: 6px;
+}
+
+.MuiMenuItem-root {
+    border-radius: 10px;
+    min-height: 42px;
+}
+
+/* Boutons */
+.raised,
+.MuiButton-contained.MuiButton-contained {
+    border-radius: 99px;
+    box-shadow: none;
+    font-weight: 600;
+}
+
+.raised:not(.button-submit):not(.button-delete) {
+    color: var(--s-texte);
+}
+
+.raised.button-submit:hover {
+    background: var(--s-accent);
+    filter: brightness(.92);
+}
+
+.fab {
+    border-radius: 50%;
+}
+
+.MuiButtonGroup-root {
+    border-radius: 99px;
+    box-shadow: none;
+    overflow: hidden;
+}
+
+.MuiButtonGroup-root > .MuiButton-contained.MuiButton-contained {
+    border-radius: 0;
+}
+
+.button-flat:hover {
+    color: var(--s-texte);
+}
+
+/* Champs */
+.emby-input,
+.emby-textarea,
+.emby-select-withcolor {
+    border: 1.5px solid transparent;
+    border-radius: 12px;
+    padding-left: .85em;
+    background: rgba(255, 255, 255, .1);
+    color: var(--s-texte);
+}
+
+.emby-select-withcolor > option {
+    background: var(--s-fond-2);
+}
+
+.emby-input:focus,
+.emby-textarea:focus,
+.emby-select-withcolor:focus {
+    border-color: var(--s-lien) !important;
+    background-color: rgba(255, 255, 255, .14);
+}
+
+.inputLabelFocused,
+.selectLabelFocused,
+.textareaLabelFocused {
+    color: var(--s-lien);
+}
+
+.MuiFilledInput-root {
+    border-radius: 12px !important;
+    overflow: hidden;
+}
+
+.MuiFilledInput-root::before,
+.MuiFilledInput-root::after {
+    display: none;
+}
+
+.MuiFilledInput-root.Mui-focused {
+    box-shadow: inset 0 0 0 1.5px var(--s-lien);
+}
+
+/* Cases à cocher */
+.checkboxOutline {
+    border-radius: 7px;
+}
+
+.emby-checkbox:checked + span + .checkboxOutline {
+    border-color: var(--s-case);
+    background: var(--s-case);
+}
+
+.emby-checkbox:checked + span + .checkboxOutline > .checkboxIcon {
+    color: var(--s-case-coche);
+}
+
+.MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track {
+    background: var(--s-oui) !important;
+    opacity: 1 !important;
+}
+
+.toast {
+    border-radius: 99px;
+    padding: .9em 1.5em;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, .5);
+}
+
+/* Réglages : listes groupées */
+.userPreferencesPage .readOnlyContent {
+    max-width: 42rem;
+    margin: 0 auto;
+}
+
+.userPreferencesPage .readOnlyContent .sectionTitle {
+    margin: 1.1em 0 .6em;
+    font-size: 1.7rem;
+}
+
+.userPreferencesPage .readOnlyContent .listItem-border {
+    display: block;
+    margin: 0;
+    border: 0;
+    background: rgba(255, 255, 255, .08);
+}
+
+.userPreferencesPage .readOnlyContent .listItem-border:hover {
+    background: rgba(255, 255, 255, .14);
+}
+
+.userPreferencesPage .readOnlyContent .sectionTitle + .listItem-border {
+    border-radius: 16px 16px 0 0;
+}
+
+.userPreferencesPage .readOnlyContent .listItem-border:last-child {
+    border-radius: 0 0 16px 16px;
+}
+
+.userPreferencesPage .readOnlyContent .listItem-border + .listItem-border {
+    border-top: .5px solid rgba(255, 255, 255, .12);
+}
+
+.userPreferencesPage .readOnlyContent .listItem {
+    border-radius: 0;
+    padding: 0 .5em;
+    background: none;
+}
+
+.userPreferencesPage .readOnlyContent .listItem::after {
+    content: "";
+    width: 7px;
+    height: 7px;
+    margin: 0 .8em 0 auto;
+    border: solid var(--s-texte-3);
+    border-width: 2px 2px 0 0;
+    transform: rotate(45deg);
+}
+
+/* Recherche */
+.searchFieldsInner {
+    max-width: 46em;
+    padding: .4em 0;
+}
+
+.searchFieldsInner .inputContainer {
+    margin: 0;
+}
+
+.searchFieldsInner .emby-input {
+    height: 3.1em;
+    border-radius: 99px;
+    padding-left: 1.35em;
+    font-size: 1.1em;
+}
+
+.searchfields-icon {
+    align-self: center;
+    margin: 0 .35em 0 0;
+    color: var(--s-texte-3);
+}
+
+.searchSuggestions a {
+    color: var(--s-texte);
+}
+
+
+/* =====================================================================
+   12. CONNEXION
+   ===================================================================== */
+#reactRoot:has(#loginPage:not(.hide)) .backgroundContainer.withBackdrop {
+    background: linear-gradient(180deg, rgba(0, 0, 0, .3), rgba(0, 0, 0, .72));
+    -webkit-backdrop-filter: blur(14px) saturate(130%);
+    backdrop-filter: blur(14px) saturate(130%);
+}
+
+#loginPage h1 {
+    font-size: clamp(1.7rem, 3vw, 2.5rem);
+    font-weight: 700;
+}
+
+/* Rien à naviguer avant d'être connecté */
+body:has(#loginPage:not(.hide)) .MuiAppBar-root {
+    visibility: hidden;
+}
+
+#loginPage .manualLoginForm > .padded-left {
+    padding: 0 !important;
+}
+
+#loginPage .manualLoginForm h1 {
+    margin: .3em 0 .8em;
+    text-align: center;
+    font-size: 1.6rem;
+}
+
+#loginPage .manualLoginForm {
+    box-sizing: border-box;
+    width: min(100%, 26rem);
+    padding: 1.4em 1.8em 1.6em;
+    border-radius: 26px;
+    background: var(--s-verre);
+    -webkit-backdrop-filter: blur(calc(var(--s-flou) * 1.4)) saturate(170%);
+    backdrop-filter: blur(calc(var(--s-flou) * 1.4)) saturate(170%);
+    box-shadow: inset 0 0 0 .5px var(--s-lisere), 0 30px 80px rgba(0, 0, 0, .5);
+}
+
+#loginPage .readOnlyContent {
+    width: min(100%, 22rem);
+    margin: 1.8em auto 1em !important;
+}
+
+#loginPage .raised.block {
+    margin: .45em 0;
+    padding: .85em 1em;
+}
+
+#loginPage .readOnlyContent .raised {
+    background: rgba(255, 255, 255, .13);
+    -webkit-backdrop-filter: blur(var(--s-flou));
+    backdrop-filter: blur(var(--s-flou));
+}
+
+#loginPage .readOnlyContent .raised:hover {
+    background: rgba(255, 255, 255, .24);
+}
+
+#divUsers {
+    gap: 12px 20px;
+    margin-top: 1.4em;
+}
+
+#divUsers .card {
+    width: clamp(108px, 12vw, 158px);
+}
+
+#divUsers .cardScalable,
+#divUsers .cardPadder,
+#divUsers .cardContent,
+#divUsers .cardImageContainer {
+    border-radius: 50% !important;
+}
+
+#divUsers .cardBox {
+    background: none;
+    box-shadow: none;
+    overflow: visible;
+}
+
+#divUsers .cardImageContainer:not([style*="url("]) {
+    background: rgba(255, 255, 255, .16) !important;
+}
+
+#divUsers .cardText {
+    text-align: center !important;
+    font-size: 1.02em;
+}
+
+#divUsers .card:is(:hover, :focus) .cardScalable {
+    transform: scale(1.07);
+    box-shadow: 0 0 0 3px #fff, 0 20px 44px rgba(0, 0, 0, .5);
+}
+
+
+/* =====================================================================
+   13. TV EN DIRECT
+   ===================================================================== */
+.programCell,
+.guide-channelHeaderCell {
+    border-radius: 10px;
+    background: rgba(255, 255, 255, .08);
+    border: 1.5px solid transparent;
+    background-clip: padding-box;
+}
+
+.programCell:hover {
+    background-color: rgba(255, 255, 255, .16);
+}
+
+.programCell-active {
+    background: rgba(255, 255, 255, .17) !important;
+    background-clip: padding-box !important;
+}
+
+.programCell-movie {
+    background: rgba(191, 90, 242, .32) !important;
+    background-clip: padding-box !important;
+}
+
+.programCell-sports {
+    background: rgba(48, 209, 88, .28) !important;
+    background-clip: padding-box !important;
+}
+
+.programCell-news {
+    background: rgba(10, 132, 255, .32) !important;
+    background-clip: padding-box !important;
+}
+
+.programCell-kids {
+    background: rgba(255, 159, 10, .3) !important;
+    background-clip: padding-box !important;
+}
+
+.guide-programTextIcon {
+    background: rgba(255, 255, 255, .24);
+    color: #fff;
+    border-radius: 5px;
+}
+
+
+/* =====================================================================
+   14. MODE TV - pensé pour la télécommande
+   ===================================================================== */
+/* La télécommande démarre sur la première rangée de Jellyfin : on garde son ordre */
+.layout-tv {
+    --s-hero: 26vh;
+    --s-reprise-ordre: 0;
+}
+
+.layout-tv .card .cardScalable {
+    transition: transform .3s var(--s-courbe), box-shadow .3s var(--s-courbe);
+}
+
+.layout-tv .card.show-focus:not(.show-animation) .cardBox:not(.visualCardBox) .cardScalable,
+.layout-tv .card.show-focus:not(.show-animation) .cardBox.visualCardBox {
+    border: 0;
+    border-radius: var(--s-r-carte);
+}
+
+.layout-tv .card.show-animation:focus > .cardBox {
+    transform: none;
+}
+
+.layout-tv .card:focus .cardScalable {
+    transform: scale(1.09);
+    box-shadow: 0 0 0 4px #fff, 0 26px 54px rgba(0, 0, 0, .62);
+}
+
+.layout-tv .card .cardText {
+    opacity: .75;
+    transition: transform .3s var(--s-courbe), opacity .3s;
+}
+
+.layout-tv .card:focus .cardText {
+    opacity: 1;
+    transform: translateY(.55em);
+}
+
+.layout-tv .emby-scroller {
+    padding-top: 2em;
+    padding-bottom: 1.6em;
+    margin-top: -1.3em;
+}
+
+.layout-tv .emby-button.show-focus:focus,
+.layout-tv .paper-icon-button-light.show-focus:focus {
+    transform: scale(1.08);
+    background: #fff;
+    color: #000;
+}
+
+.layout-tv .detailButton.detailButton:focus {
+    background: #fff;
+    color: #000;
+    transform: scale(1.1);
+    box-shadow: 0 12px 34px rgba(0, 0, 0, .5);
+}
+
+.layout-tv .detailButton.btnPlay.btnPlay:not(:focus) {
+    background: rgba(255, 255, 255, .24);
+    color: #fff;
+}
+
+.layout-tv .emby-tab-button.show-focus:focus {
+    transform: none !important;
+    background: #fff !important;
+    color: #000;
+    border-radius: 99px;
+}
+
+.layout-tv .detailButton.detailButton {
+    width: 58px;
+    height: 58px;
+    font-size: 1.12em;
+}
+
+.layout-tv .detailButton.btnPlay.btnPlay {
+    width: auto;
+    min-width: 210px;
+}
+
+.layout-tv .mainDetailButtons {
+    gap: 16px;
+}
+
+.layout-tv .personCard.overflowPortraitCard {
+    width: 11vw;
+}
+
+.layout-tv .listItem:focus {
+    border-radius: 14px;
+    background: rgba(255, 255, 255, .92);
+    color: #000;
+}
+
+.layout-tv .listItem:focus .listItemBodyText,
+.layout-tv .listItem:focus .secondary {
+    color: #000 !important;
+}
+
+.layout-tv .actionSheetMenuItem:focus {
+    background: #fff;
+    color: #000;
+}
+
+.layout-tv .actionSheetMenuItem:focus .listItemBodyText,
+.layout-tv .actionSheetMenuItem:focus .actionsheetMenuItemIcon {
+    color: #000;
+}
+
+
+/* =====================================================================
+   15. EXTENSION MEDIA BAR (3.x) - le carrousel de l'accueil
+   Sans l'extension, cette partie ne fait rien.
+   ===================================================================== */
+:root:root {
+    --slideshow-font: var(--s-police);
+    --slideshow-bottom-fade: linear-gradient(to top, transparent, rgba(0, 0, 0, .28) 16%, #000 48%);
+}
+
+/* L'extension réserve déjà sa place : pas de deuxième marge ni de deuxième image */
+body:has(#slides-container) #reactRoot .homeSectionsContainer {
+    padding-top: 0;
+}
+
+body:has(#slides-container) #reactRoot:has(#indexPage:not(.hide) #homeTab.is-active) .backdropContainer {
+    visibility: hidden;
+}
+
+#slides-container .slide-content {
+    gap: 14px;
+}
+
+#slides-container .gradient-overlay {
+    background: linear-gradient(90deg, rgba(0, 0, 0, .74), rgba(0, 0, 0, .4) 34%, transparent 64%);
+}
+
+#slides-container .backdrop-overlay {
+    background: linear-gradient(180deg, rgba(0, 0, 0, .4), transparent 24%);
+}
+
+#slides-container .backdrop,
+#slides-container .backdrop-overlay {
+    border-radius: 0;
+}
+
+#slides-container .logo {
+    filter: drop-shadow(0 4px 22px rgba(0, 0, 0, .5));
+}
+
+/* Le trait de progression fait double emploi avec les points */
+#slides-container .spec-rail {
+    display: none;
+}
+
+#slides-container .spec-line.spec-line {
+    font-family: var(--s-police);
+    font-size: .95rem;
+    font-weight: 500;
+    letter-spacing: -.005em;
+    text-transform: none;
+    color: rgba(255, 255, 255, .86);
+}
+
+#slides-container .spec-item.spec-item {
+    padding: 0 .55em;
+    border-left: 0;
+}
+
+#slides-container .spec-item.spec-item:first-child {
+    padding-left: 0;
+}
+
+#slides-container .spec-item + .spec-cert::before {
+    display: none;
+}
+
+#slides-container .spec-cert.spec-cert {
+    height: auto;
+    margin-left: .4em;
+    padding: .06em .45em;
+    border: 1px solid currentColor;
+    border-radius: 5px;
+    font-size: .82em;
+    letter-spacing: 0;
+}
+
+#slides-container .plot.plot {
+    font-size: 1.04rem;
+    line-height: 1.45;
+    color: var(--s-texte);
+    text-shadow: 0 1px 12px rgba(0, 0, 0, .5);
+}
+
+/* Boutons identiques à ceux des fiches */
+#slides-container .button-container {
+    gap: 10px;
+}
+
+#slides-container .play-button.play-button {
+    flex-direction: row;
+    gap: .35em;
+    width: auto;
+    min-width: 168px;
+    height: 48px;
+    padding: 0 1.7em 0 1.25em !important;
+    border-radius: 99px;
+    background: var(--s-accent);
+    color: var(--s-sur-accent);
+    font-family: var(--s-police);
+    font-size: 1.04rem;
+    font-weight: 650;
+}
+
+#slides-container .play-button.play-button::after {
+    content: none;
+}
+
+#slides-container .play-button:hover {
+    transform: scale(1.03);
+}
+
+/* L'extension n'est pas traduite : "Play" devient "Lecture" si Jellyfin est en français */
+#slides-container .play-text:lang(fr) {
+    font-size: 0;
+}
+
+#slides-container .play-text:lang(fr)::after {
+    content: "Lecture";
+    font-size: 1.04rem;
+}
+
+#slides-container .detail-button.detail-button,
+#slides-container .favorite-button.favorite-button {
+    width: 48px;
+    height: 48px;
+    border: 0;
+    background: rgba(255, 255, 255, .17);
+    -webkit-backdrop-filter: blur(var(--s-flou)) saturate(160%);
+    backdrop-filter: blur(var(--s-flou)) saturate(160%);
+}
+
+#slides-container .detail-button:hover,
+#slides-container .favorite-button:hover {
+    background: rgba(255, 255, 255, .3);
+}
+
+#slides-container .favorite-button.favorited {
+    color: var(--s-coeur);
+}
+
+/* Réglages, son et pause : petites pastilles alignées sous la barre */
+#slides-container :is(.ss-settings-toggle, .volume-toggle, .pause-button) {
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    top: 84px;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: rgba(30, 30, 34, .5);
+    -webkit-backdrop-filter: blur(var(--s-flou));
+    backdrop-filter: blur(var(--s-flou));
+    text-shadow: none;
+}
+
+#slides-container :is(.ss-settings-toggle, .volume-toggle, .pause-button) i {
+    font-size: 1.25rem;
+}
+
+#slides-container .pause-button {
+    right: var(--s-marge);
+}
+
+#slides-container .volume-toggle {
+    right: calc(var(--s-marge) + 46px);
+}
+
+#slides-container .ss-settings-toggle {
+    right: calc(var(--s-marge) + 92px);
+}
+
+@media (hover: hover) {
+    #slides-container:hover .ss-chrome {
+        opacity: .8;
+    }
+
+    #slides-container .ss-chrome:hover {
+        opacity: 1;
+    }
+}
+
+#slides-container .arrow {
+    border: 0;
+    background: rgba(30, 30, 34, .5);
+    -webkit-backdrop-filter: blur(var(--s-flou));
+    backdrop-filter: blur(var(--s-flou));
+}
+
+@media (min-width: 768px) {
+    #slides-container {
+        --slideshow-gutter: var(--s-marge);
+    }
+
+    #slides-container.layout-marquee {
+        --slideshow-gutter: var(--s-marge);
+        --mq-logo-height: clamp(5rem, 19vh, 13rem);
+    }
+
+    #slides-container.layout-marquee .slide-content {
+        width: min(50%, 42rem);
+    }
+}
+
+/* Téléphone : même présentation centrée que les fiches */
+@media (max-width: 767px) and (orientation: portrait) {
+    :root.sspure-marquee {
+        --slideshow-height: 78vh;
+        --slideshow-content-top: 66vh;
+    }
+
+    #slides-container .backdrop-container,
+    #slides-container .backdrop,
+    #slides-container .gradient-overlay {
+        -webkit-mask-image: var(--slideshow-bottom-fade);
+        mask-image: var(--slideshow-bottom-fade);
+    }
+
+    #slides-container .gradient-overlay {
+        background: linear-gradient(180deg, transparent 30%, rgba(0, 0, 0, .55) 78%);
+    }
+
+    #slides-container.layout-marquee .slide-content {
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        background: none;
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+        align-items: center;
+        text-align: center;
+    }
+
+    #slides-container.layout-marquee .logo-container,
+    #slides-container.layout-marquee .spec-line,
+    #slides-container.layout-marquee .button-container {
+        justify-content: center;
+    }
+
+    #slides-container.layout-marquee .logo {
+        object-position: center bottom;
+        max-width: 78%;
+    }
+
+    #slides-container.layout-marquee {
+        --mq-logo-height: clamp(5rem, 15vh, 8.5rem);
+    }
+
+    #slides-container .spec-line.spec-line {
+        font-size: .88rem;
+    }
+
+    /* Trop long pour une ligne : on passe à deux, centrées, sans rien couper */
+    #slides-container.layout-marquee .spec-line.spec-line {
+        flex-wrap: wrap;
+        overflow: visible;
+        row-gap: .2rem;
+    }
+
+    #slides-container .spec-item.spec-item,
+    #slides-container .spec-cert.spec-cert {
+        flex: 0 0 auto;
+        white-space: nowrap;
+    }
+
+    #slides-container .spec-item.spec-item {
+        padding: 0 .5em;
+        border-left: 0;
+    }
+
+    #slides-container .plot-container.plot-container {
+        display: none;
+    }
+
+    #slides-container .play-button.play-button {
+        flex: 0 1 220px;
+    }
+
+    #slides-container :is(.ss-settings-toggle, .volume-toggle, .pause-button) {
+        top: calc(14px + env(safe-area-inset-top));
+    }
+
+    #slides-container .ss-settings-toggle {
+        right: calc(var(--s-marge) + 46px);
+    }
+}
+
+/* L'extension masque par erreur l'accroche des films sur les fiches */
+.itemDetailPage .tagline:not(.hide) {
+    display: block;
+}
+
+/* Télécommande : tout en plus grand */
+.layout-tv #slides-container .play-button.play-button {
+    height: 72px;
+    min-width: 250px;
+    font-size: 1.5rem;
+}
+
+.layout-tv #slides-container .play-text:lang(fr)::after {
+    font-size: 1.5rem;
+}
+
+.layout-tv #slides-container .detail-button.detail-button,
+.layout-tv #slides-container .favorite-button.favorite-button {
+    width: 72px;
+    height: 72px;
+}
+
+.layout-tv #slides-container .spec-line.spec-line {
+    font-size: 1.35rem;
+}
+
+.layout-tv #slides-container .plot.plot {
+    font-size: 1.4rem;
+}
+
+/* Panneau de réglages de l'extension */
+.ss-settings {
+    border: 0;
+    border-radius: 18px;
+    background: var(--s-verre-fort);
+    font-family: var(--s-police);
+    box-shadow: inset 0 0 0 .5px var(--s-lisere), 0 24px 70px rgba(0, 0, 0, .6);
+}
+
+.ss-switch:checked {
+    background: var(--s-oui);
+}
+
+
+/* =====================================================================
+   16. ACCESSIBILITÉ
+   ===================================================================== */
+html:not(.layout-tv) :is(a, button, [tabindex="0"]):focus-visible {
+    outline: 2.5px solid var(--s-lien) !important;
+    outline-offset: 2px;
+}
+
+html:not(.layout-tv) .cardContent:focus-visible {
+    outline-offset: -3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cardScalable,
+    .detailButton,
+    .card .cardText,
+    .backdropContainer {
+        transition: none !important;
+        animation: none !important;
+    }
+
+    .card-hoverable:hover .cardScalable {
+        transform: none !important;
+    }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+    :root {
+        --s-flou: 0px;
+        --s-verre: rgba(34, 34, 37, .97);
+        --s-verre-fort: rgba(28, 28, 30, .99);
+    }
+}
