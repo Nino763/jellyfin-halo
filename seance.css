@@ -1,82 +1,82 @@
 /* =====================================================================
-   SÉANCE 1.1 - thème cinéma pour Jellyfin Web 12.x
-   Écrit de zéro, sans police ni image externe. Compatible Media Bar 3.x.
+   SÉANCE 1.2 - a cinematic theme for Jellyfin Web 12.x
+   Written from scratch, with no external fonts or images.
+   Supports the Media Bar plugin (3.x).
 
-   Installation : Tableau de bord > Slogan (Branding en anglais) >
-                  Code CSS personnalisé > coller tout ce fichier > Enregistrer.
-   Réglages conseillés (Paramètres > Affichage, sur chaque appareil) :
-     - Thème : Sombre
-     - Mode d'affichage : Auto
-     - Arrière-plans : activé  (c'est ce qui remplit le haut de l'accueil)
-     - Bannière des détails : activé
+   Installation: Dashboard > Branding > Custom CSS code. Add an @import
+                 line (see README.md) or paste this whole file, then save.
+   Recommended settings (Settings > Display, on each device):
+     - Theme: Dark
+     - Display mode: Auto
+     - Backdrops: on  (fills the top of the home page)
+     - Details Banner: on
 
-   Le tableau de bord d'administration garde son style d'origine :
-   Jellyfin n'y charge pas le CSS personnalisé.
+   The admin dashboard keeps its original look: Jellyfin does not load
+   custom CSS there.
 
-   SOMMAIRE
-     1. Réglages            8. Listes et épisodes
-     2. Jetons Jellyfin     9. Musique et barre de lecture
-     3. Base               10. Lecteur vidéo
-     4. Navigation         11. Menus, dialogues, formulaires
-     5. Fond et accueil    12. Connexion
-     6. Cartes             13. TV en direct
-     7. Fiches             14. Mode TV
-                          15. Extension Media Bar
-                          16. Accessibilité
+   CONTENTS
+     1. Settings            9. Music and now playing bar
+     2. Jellyfin tokens    10. Video player
+     3. Base               11. Menus, dialogs, forms
+     4. Navigation         12. Sign-in
+     5. Backdrop and home  13. Live TV
+     6. Cards              14. TV mode
+     7. Detail pages       15. Media Bar plugin
+     8. Lists, episodes    16. Accessibility
    ===================================================================== */
 
 
 /* =====================================================================
-   1. RÉGLAGES - tout ce que tu peux changer sans toucher au reste
+   1. SETTINGS - everything meant to be customized
    ===================================================================== */
 :root {
-    /* Couleurs */
-    --s-fond: #000;                       /* fond général */
-    --s-fond-2: #1c1c1e;                  /* surfaces pleines */
-    --s-fond-3: #2c2c2e;                  /* surfaces surélevées */
-    --s-texte: #f5f5f7;
-    --s-texte-2: rgba(235, 235, 245, .68);
-    --s-texte-3: rgba(235, 235, 245, .42);
-    --s-accent: #fff;                     /* boutons, progression, onglet actif */
-    --s-sur-accent: #000;                 /* texte posé sur l'accent */
-    --s-lien: #4aa3ff;                    /* liens, champs actifs */
-    --s-case: var(--s-accent);            /* cases à cocher. Vert façon iOS : #30d158 */
-    --s-case-coche: var(--s-sur-accent);  /* le "v" dans la case */
-    --s-oui: #30d158;                     /* interrupteurs, "vu" */
-    --s-coeur: #ff375f;                   /* favoris */
+    /* Colors */
+    --s-bg: #000;                          /* page background */
+    --s-surface: #1c1c1e;                  /* solid surfaces */
+    --s-surface-raised: #2c2c2e;           /* raised surfaces */
+    --s-text: #f5f5f7;
+    --s-text-2: rgba(235, 235, 245, .68);
+    --s-text-3: rgba(235, 235, 245, .42);
+    --s-accent: #fff;                      /* buttons, progress, active tab */
+    --s-on-accent: #000;                   /* text on top of the accent */
+    --s-link: #4aa3ff;                     /* links, focused fields */
+    --s-checkbox: var(--s-accent);         /* checkboxes. iOS-style green: #30d158 */
+    --s-checkbox-mark: var(--s-on-accent); /* check mark inside the box */
+    --s-positive: #30d158;                 /* switches, "watched" */
+    --s-heart: #ff375f;                    /* favorites */
 
-    /* Verre dépoli. Appareil lent ? Mets --s-flou à 0px */
-    --s-flou: 28px;
-    --s-verre: rgba(44, 44, 48, .58);
-    --s-verre-fort: rgba(30, 30, 33, .82);
-    --s-lisere: rgba(255, 255, 255, .13);
+    /* Frosted glass. On slow devices, set --s-blur to 0px */
+    --s-blur: 28px;
+    --s-glass: rgba(44, 44, 48, .58);
+    --s-glass-strong: rgba(30, 30, 33, .82);
+    --s-hairline: rgba(255, 255, 255, .13);
 
-    /* Arrondis */
-    --s-r-carte: 12px;
-    --s-r-panneau: 20px;
+    /* Corner radii */
+    --s-radius-card: 12px;
+    --s-radius-panel: 20px;
 
-    /* Accueil */
-    --s-hero: 46vh;                       /* hauteur d'image visible en haut */
-    --s-reprise-ordre: -1;                /* -1 : "Continuer de regarder" en premier. 0 : ordre Jellyfin */
+    /* Home */
+    --s-hero: 46vh;                        /* visible image height at the top */
+    --s-resume-order: -1;                  /* -1: "Continue Watching" first. 0: Jellyfin order */
 
-    /* Cartes */
-    --s-titres-cartes: block;             /* none : masquer les titres sous les affiches */
-    --s-zoom: 1.05;                       /* agrandissement au survol */
+    /* Cards */
+    --s-card-titles: block;                /* none: hide titles below posters */
+    --s-hover-zoom: 1.05;                  /* scale on hover */
 
-    /* Épisodes : nowrap = rangée à faire défiler, wrap = grille */
+    /* Episodes: nowrap = scrolling row, wrap = grid */
     --s-episodes: nowrap;
 
-    /* Marges latérales */
-    --s-marge: max(3.3vw, 20px);
+    /* Side margins */
+    --s-gutter: max(3.3vw, 20px);
 
-    --s-police: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text",
+    --s-font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text",
         "Inter", "Segoe UI Variable Display", "Segoe UI", Roboto, "Noto Sans", sans-serif;
-    --s-courbe: cubic-bezier(.22, .8, .24, 1);
+    --s-easing: cubic-bezier(.22, .8, .24, 1);
 }
 
 
 /* =====================================================================
-   2. JETONS JELLYFIN - rebranche les variables officielles du client
+   2. JELLYFIN TOKENS - remaps the client's own variables
    ===================================================================== */
 :root:root,
 html[data-theme][data-theme] {
@@ -84,18 +84,18 @@ html[data-theme][data-theme] {
     --jf-palette-primary-mainChannel: 255 255 255;
     --jf-palette-primary-light: #fff;
     --jf-palette-primary-dark: #d9d9de;
-    --jf-palette-primary-contrastText: var(--s-sur-accent);
+    --jf-palette-primary-contrastText: var(--s-on-accent);
     --jf-palette-secondary-main: var(--s-accent);
     --jf-palette-secondary-mainChannel: 255 255 255;
-    --jf-palette-secondary-contrastText: var(--s-sur-accent);
-    --jf-palette-background-default: var(--s-fond);
+    --jf-palette-secondary-contrastText: var(--s-on-accent);
+    --jf-palette-background-default: var(--s-bg);
     --jf-palette-background-defaultImage: none;
-    --jf-palette-background-paper: var(--s-fond-2);
-    --jf-palette-text-primary: var(--s-texte);
-    --jf-palette-text-secondary: var(--s-texte-2);
+    --jf-palette-background-paper: var(--s-surface);
+    --jf-palette-text-primary: var(--s-text);
+    --jf-palette-text-secondary: var(--s-text-2);
     --jf-palette-divider: rgba(255, 255, 255, .1);
     --jf-palette-error-main: #ff453a;
-    --jf-palette-error-light: var(--s-coeur);
+    --jf-palette-error-light: var(--s-heart);
     --jf-palette-AppBar-defaultBg: transparent;
     --jf-palette-AppBar-transparentBg: transparent;
     --jf-palette-AppBar-gradient: none;
@@ -103,11 +103,11 @@ html[data-theme][data-theme] {
     --jf-palette-Button-inheritContainedHoverBg: rgba(255, 255, 255, .24);
     --jf-palette-FilledInput-bg: rgba(255, 255, 255, .1);
     --jf-palette-FilledInput-borderColor: transparent;
-    --jf-palette-SnackbarContent-bg: var(--s-fond-3);
-    --jf-palette-SnackbarContent-color: var(--s-texte);
+    --jf-palette-SnackbarContent-bg: var(--s-surface-raised);
+    --jf-palette-SnackbarContent-color: var(--s-text);
     --jf-palette-starIcon-main: #ffd60a;
     --jf-shape-borderRadius: 12px;
-    --jf-card-borderRadius: var(--s-r-carte);
+    --jf-card-borderRadius: var(--s-radius-card);
 }
 
 
@@ -115,8 +115,8 @@ html[data-theme][data-theme] {
    3. BASE
    ===================================================================== */
 html {
-    background: var(--s-fond);
-    color: var(--s-texte-2);
+    background: var(--s-bg);
+    color: var(--s-text-2);
     color-scheme: dark;
 }
 
@@ -136,7 +136,7 @@ textarea,
 .MuiChip-root,
 .MuiTooltip-tooltip,
 .MuiTableCell-root {
-    font-family: var(--s-police) !important;
+    font-family: var(--s-font) !important;
 }
 
 body {
@@ -145,7 +145,7 @@ body {
 
 h1, h2, h3,
 .sectionTitle {
-    color: var(--s-texte);
+    color: var(--s-text);
     letter-spacing: -.018em;
 }
 
@@ -170,29 +170,29 @@ h1, h2, h3,
 }
 
 .padded-left {
-    padding-left: max(var(--s-marge), env(safe-area-inset-left)) !important;
+    padding-left: max(var(--s-gutter), env(safe-area-inset-left)) !important;
 }
 
 .padded-right {
-    padding-right: max(var(--s-marge), env(safe-area-inset-right)) !important;
+    padding-right: max(var(--s-gutter), env(safe-area-inset-right)) !important;
 }
 
 .emby-scroller:not(.no-padding) {
-    padding-left: max(var(--s-marge), env(safe-area-inset-left));
-    padding-right: max(var(--s-marge), env(safe-area-inset-right));
+    padding-left: max(var(--s-gutter), env(safe-area-inset-left));
+    padding-right: max(var(--s-gutter), env(safe-area-inset-right));
 }
 
 .button-link,
 .itemTags a,
 .itemExternalLinks a {
-    color: var(--s-texte);
+    color: var(--s-text);
 }
 
-/* Indicateur de chargement */
+/* Loading indicator */
 .mdl-spinner__layer,
 .MuiCircularProgress-root {
-    border-color: var(--s-texte) !important;
-    color: var(--s-texte) !important;
+    border-color: var(--s-text) !important;
+    color: var(--s-text) !important;
 }
 
 
@@ -203,10 +203,10 @@ h1, h2, h3,
     background: none !important;
     box-shadow: none !important;
     border: 0;
-    color: var(--s-texte);
+    color: var(--s-text);
 }
 
-/* Voile discret pour garder la barre lisible au défilement */
+/* Subtle scrim that keeps the bar readable while scrolling */
 .MuiAppBar-root::before {
     content: "";
     position: absolute;
@@ -221,10 +221,10 @@ h1, h2, h3,
     padding-top: env(safe-area-inset-top);
 }
 
-/* --- Ordinateur : capsules flottantes --- */
+/* --- Desktop: floating pills --- */
 @media (min-width: 900px) {
-    /* Trois zones : vide | bibliothèques | boutons. La zone du milieu rétrécit
-       et défile avant de toucher les boutons, quel que soit le nombre de noms. */
+    /* Three zones: empty | libraries | buttons. The middle one shrinks and
+       scrolls before it can touch the buttons, however many names it holds. */
     body:not(.dashboardDocument) .MuiAppBar-root > .MuiToolbar-root:first-child {
         display: grid;
         grid-template-columns: minmax(0, 1fr) minmax(0, auto) minmax(max-content, 1fr) auto;
@@ -258,10 +258,10 @@ h1, h2, h3,
         gap: 2px;
         padding: 4px;
         border-radius: 99px;
-        background: var(--s-verre);
-        -webkit-backdrop-filter: blur(var(--s-flou)) saturate(170%);
-        backdrop-filter: blur(var(--s-flou)) saturate(170%);
-        box-shadow: inset 0 0 0 .5px var(--s-lisere), 0 8px 30px rgba(0, 0, 0, .28);
+        background: var(--s-glass);
+        -webkit-backdrop-filter: blur(var(--s-blur)) saturate(170%);
+        backdrop-filter: blur(var(--s-blur)) saturate(170%);
+        box-shadow: inset 0 0 0 .5px var(--s-hairline), 0 8px 30px rgba(0, 0, 0, .28);
     }
 
     body:not(.dashboardDocument) .MuiAppBar-root .MuiStack-root > .MuiButton-root {
@@ -275,7 +275,7 @@ h1, h2, h3,
         font-weight: 600;
         line-height: 1;
         white-space: nowrap;
-        color: var(--s-texte);
+        color: var(--s-text);
         transition: background .25s, color .25s;
     }
 
@@ -283,22 +283,22 @@ h1, h2, h3,
         background: rgba(255, 255, 255, .14);
     }
 
-    /* Onglets en texte seul, le logo reste sur le bouton d'accueil */
+    /* Text-only tabs; the logo stays on the home button */
     body:not(.dashboardDocument) .MuiAppBar-root .MuiStack-root > .MuiButton-root:not(:first-child) .MuiButton-startIcon {
         display: none;
     }
 
-    /* Bibliothèque ouverte */
+    /* Current library */
     body:not(.dashboardDocument) .MuiAppBar-root .MuiStack-root > .MuiButton-textPrimary,
     body:not(.dashboardDocument) .MuiAppBar-root .MuiStack-root > .MuiButton-textPrimary:hover {
         background: var(--s-accent);
-        color: var(--s-sur-accent);
+        color: var(--s-on-accent);
     }
 }
 
 .MuiAppBar-root .MuiIconButton-root {
     padding: 8px;
-    color: var(--s-texte);
+    color: var(--s-text);
 }
 
 .MuiAppBar-root .MuiIconButton-root:hover {
@@ -311,7 +311,7 @@ h1, h2, h3,
     box-shadow: 0 0 0 1.5px rgba(255, 255, 255, .28);
 }
 
-/* --- Barre d'outils des bibliothèques --- */
+/* --- Library toolbar --- */
 .MuiAppBar-root > .MuiToolbar-root + .MuiToolbar-root {
     min-height: 60px;
     padding-top: 0;
@@ -325,7 +325,7 @@ h1, h2, h3,
     font-size: clamp(1.5rem, 2.2vw, 2.1rem);
     font-weight: 700;
     letter-spacing: -.022em;
-    color: var(--s-texte);
+    color: var(--s-text);
 }
 
 .MuiAppBar-root > .MuiToolbar-root + .MuiToolbar-root > .MuiButton-root:first-child .MuiTypography-root {
@@ -336,11 +336,11 @@ h1, h2, h3,
 
 .MuiChip-root {
     background: rgba(255, 255, 255, .13);
-    color: var(--s-texte-2);
+    color: var(--s-text-2);
     font-weight: 600;
 }
 
-/* --- Mobile : barre flottante en bas, à portée de pouce --- */
+/* --- Phone: floating bottom bar, within thumb reach --- */
 @media (max-width: 899.95px) {
     body:not(.dashboardDocument) .MuiAppBar-root > .MuiToolbar-root:first-child:has(> .MuiIconButton-root:first-child) {
         position: fixed;
@@ -354,10 +354,10 @@ h1, h2, h3,
         justify-content: space-between;
         padding: 0 12px !important;
         border-radius: 99px;
-        background: var(--s-verre);
-        -webkit-backdrop-filter: blur(var(--s-flou)) saturate(180%);
-        backdrop-filter: blur(var(--s-flou)) saturate(180%);
-        box-shadow: inset 0 0 0 .5px var(--s-lisere), 0 12px 40px rgba(0, 0, 0, .5);
+        background: var(--s-glass);
+        -webkit-backdrop-filter: blur(var(--s-blur)) saturate(180%);
+        backdrop-filter: blur(var(--s-blur)) saturate(180%);
+        box-shadow: inset 0 0 0 .5px var(--s-hairline), 0 12px 40px rgba(0, 0, 0, .5);
     }
 
     body:not(.dashboardDocument) .MuiAppBar-root > .MuiToolbar-root:first-child:has(> .MuiIconButton-root:first-child) > .MuiBox-root:not(:last-child) {
@@ -370,7 +370,7 @@ h1, h2, h3,
         margin: 0;
     }
 
-    /* Pas de voile en haut quand la barre est partie en bas */
+    /* No top scrim once the bar has moved to the bottom */
     body:not(.dashboardDocument) .MuiAppBar-root:not(:has(> .MuiToolbar-root + .MuiToolbar-root))::before {
         display: none;
     }
@@ -379,17 +379,17 @@ h1, h2, h3,
         padding-top: calc(10px + env(safe-area-inset-top));
     }
 
-    /* Le contenu ne finit jamais sous la barre */
+    /* Content never ends up under the bar */
     body:not(.dashboardDocument) .page:not(#videoOsdPage) {
         padding-bottom: calc(104px + env(safe-area-inset-bottom)) !important;
     }
 }
 
-/* Menu latéral */
+/* Side menu */
 .MuiDrawer-paper.MuiDrawer-paper {
-    background: var(--s-verre-fort);
-    -webkit-backdrop-filter: blur(calc(var(--s-flou) * 1.4)) saturate(180%);
-    backdrop-filter: blur(calc(var(--s-flou) * 1.4)) saturate(180%);
+    background: var(--s-glass-strong);
+    -webkit-backdrop-filter: blur(calc(var(--s-blur) * 1.4)) saturate(180%);
+    backdrop-filter: blur(calc(var(--s-blur) * 1.4)) saturate(180%);
     border: 0;
 }
 
@@ -401,7 +401,7 @@ h1, h2, h3,
 .MuiDrawer-paper .MuiListItemButton-root.Mui-selected,
 .MuiDrawer-paper .MuiListItemButton-root.Mui-selected:hover {
     background: var(--s-accent);
-    color: var(--s-sur-accent);
+    color: var(--s-on-accent);
 }
 
 .MuiDrawer-paper .MuiListItemButton-root.Mui-selected .MuiListItemIcon-root {
@@ -409,11 +409,11 @@ h1, h2, h3,
 }
 
 .MuiListSubheader-root {
-    color: var(--s-texte-3);
+    color: var(--s-text-3);
     font-weight: 600;
 }
 
-/* --- En-tête des modes "historiques" et TV --- */
+/* --- Header for the legacy and TV layouts --- */
 .skinHeader,
 .skinHeader-withBackground,
 .skinHeader.semiTransparent {
@@ -428,12 +428,12 @@ html:not(.layout-tv) .skinHeader-withBackground:not(.osdHeader) {
 
 .emby-tab-button {
     padding: 1.1em 1.15em;
-    color: var(--s-texte-2);
+    color: var(--s-text-2);
     transition: color .2s;
 }
 
 .emby-tab-button-active {
-    color: var(--s-texte);
+    color: var(--s-text);
 }
 
 .navMenuOption {
@@ -443,22 +443,22 @@ html:not(.layout-tv) .skinHeader-withBackground:not(.osdHeader) {
 
 .mainDrawer,
 .drawer-open {
-    background: var(--s-fond-2);
+    background: var(--s-surface);
 }
 
 
 /* =====================================================================
-   5. FOND ET ACCUEIL
+   5. BACKDROP AND HOME
    ===================================================================== */
 .backdropContainer {
-    background: var(--s-fond);
+    background: var(--s-bg);
 }
 
 .backdropImage {
     background-position: center 22%;
 }
 
-/* Pages ordinaires : l'image devient une simple lueur colorée */
+/* Regular pages: the image becomes a soft colored glow */
 .backgroundContainer.withBackdrop {
     opacity: 1;
     background: rgba(0, 0, 0, .8);
@@ -466,26 +466,26 @@ html:not(.layout-tv) .skinHeader-withBackground:not(.osdHeader) {
     backdrop-filter: blur(70px) saturate(150%);
 }
 
-/* Accueil : image plein écran, net en haut, noir en bas */
+/* Home: full-screen image, clear at the top, black at the bottom */
 #reactRoot:has(#indexPage:not(.hide) #homeTab.is-active) .backgroundContainer.withBackdrop {
     background:
         linear-gradient(180deg, rgba(0, 0, 0, .3), transparent 26%),
-        linear-gradient(180deg, transparent 32%, rgba(0, 0, 0, .72) 62%, var(--s-fond) 92%);
+        linear-gradient(180deg, transparent 32%, rgba(0, 0, 0, .72) 62%, var(--s-bg) 92%);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
 }
 
-/* Quand on descend, l'image s'assombrit pour laisser la place aux rangées */
+/* The image dims while scrolling to make room for the rows */
 @supports (animation-timeline: scroll()) {
     #reactRoot:has(#indexPage:not(.hide) #homeTab.is-active) .backdropContainer,
     #reactRoot:has(.itemDetailPage:not(.hide)) .backdropContainer {
-        animation: s-estompe linear both;
+        animation: s-fade linear both;
         animation-timeline: scroll(root block);
         animation-range: 0 75vh;
     }
 }
 
-@keyframes s-estompe {
+@keyframes s-fade {
     from { filter: none; opacity: 1; }
     to { filter: blur(26px); opacity: .3; }
 }
@@ -496,7 +496,7 @@ html:not(.layout-tv) .skinHeader-withBackground:not(.osdHeader) {
     padding-top: 12px;
 }
 
-/* min-width: 0 garde les rangées défilables dans la colonne flex */
+/* min-width: 0 keeps the rows scrollable inside the flex column */
 .homeSectionsContainer > * {
     min-width: 0;
 }
@@ -506,7 +506,7 @@ html:not(.layout-tv) .skinHeader-withBackground:not(.osdHeader) {
 }
 
 .homeSectionsContainer > .verticalSection:has(> .emby-scroller .overflowBackdropCard[data-positionticks]:first-child) {
-    order: var(--s-reprise-ordre);
+    order: var(--s-resume-order);
 }
 
 .verticalSection {
@@ -520,8 +520,8 @@ html:not(.layout-tv) .skinHeader-withBackground:not(.osdHeader) {
 }
 
 .sectionTitleTextButton > .material-icons {
-    color: var(--s-texte-3);
-    transition: transform .3s var(--s-courbe);
+    color: var(--s-text-3);
+    transition: transform .3s var(--s-easing);
 }
 
 .sectionTitleTextButton:hover {
@@ -530,24 +530,24 @@ html:not(.layout-tv) .skinHeader-withBackground:not(.osdHeader) {
 
 .sectionTitleTextButton:hover > .material-icons {
     transform: translateX(4px);
-    color: var(--s-texte);
+    color: var(--s-text);
 }
 
 .emby-scrollbuttons-button {
-    color: var(--s-texte-2);
+    color: var(--s-text-2);
 }
 
 .emby-scrollbuttons-button:not(:disabled):hover {
     background: rgba(255, 255, 255, .14);
-    color: var(--s-texte) !important;
+    color: var(--s-text) !important;
 }
 
-/* Raccourcis et boutons d'accueil */
+/* Home shortcuts and buttons */
 .homeLibraryButton,
 .homeSectionsContainer .raised {
     border-radius: 99px;
     background: rgba(255, 255, 255, .13);
-    color: var(--s-texte);
+    color: var(--s-text);
     padding: .72em 1.35em;
 }
 
@@ -557,13 +557,13 @@ html:not(.layout-tv) .skinHeader-withBackground:not(.osdHeader) {
 
 
 /* =====================================================================
-   6. CARTES
+   6. CARDS
    ===================================================================== */
 .card:not(.show-animation) {
-    contain: layout style;                /* laisse dépasser l'ombre et le zoom */
+    contain: layout style;                /* lets the shadow and zoom overflow */
 }
 
-/* Place pour l'agrandissement dans les rangées qui défilent */
+/* Room for the zoom effect inside scrolling rows */
 html:not(.layout-tv) .emby-scroller {
     padding-top: 14px;
     padding-bottom: 10px;
@@ -584,20 +584,20 @@ html:not(.layout-tv) .emby-scroller {
 }
 
 .itemsContainer.vertical-wrap.padded-left {
-    padding-left: calc(var(--s-marge) - 9px) !important;
+    padding-left: calc(var(--s-gutter) - 9px) !important;
 }
 
 .itemsContainer.vertical-wrap.padded-right {
-    padding-right: calc(var(--s-marge) - 9px) !important;
+    padding-right: calc(var(--s-gutter) - 9px) !important;
 }
 
-/* Laisse sa place à la colonne de lettres */
+/* Leaves room for the letter column */
 .padded-right-withalphapicker.padded-right-withalphapicker {
-    padding-right: calc(var(--s-marge) + 24px) !important;
+    padding-right: calc(var(--s-gutter) + 24px) !important;
 }
 
 .page:has(.alphaPicker-fixed-right) .itemsContainer.vertical-wrap {
-    padding-right: calc(var(--s-marge) + 16px) !important;
+    padding-right: calc(var(--s-gutter) + 16px) !important;
 }
 
 .alphaPicker-fixed-right > .MuiPaper-root {
@@ -609,12 +609,12 @@ html:not(.layout-tv) .emby-scroller {
 }
 
 .cardScalable {
-    border-radius: var(--s-r-carte);
+    border-radius: var(--s-radius-card);
     box-shadow: 0 6px 20px rgba(0, 0, 0, .34);
-    transition: transform .42s var(--s-courbe), box-shadow .42s var(--s-courbe);
+    transition: transform .42s var(--s-easing), box-shadow .42s var(--s-easing);
 }
 
-/* Fin liseré lumineux, comme une tranche de verre */
+/* Thin bright edge, like a slice of glass */
 .cardScalable::after {
     content: "";
     position: absolute;
@@ -625,7 +625,7 @@ html:not(.layout-tv) .emby-scroller {
 }
 
 .cardBox:not(.visualCardBox) .cardPadder {
-    background: var(--s-fond-2);
+    background: var(--s-surface);
     box-shadow: none;
 }
 
@@ -639,12 +639,12 @@ html:not(.layout-tv) .emby-scroller {
     }
 
     html:not(.layout-tv) .card-hoverable:hover .cardScalable {
-        transform: scale(var(--s-zoom));
+        transform: scale(var(--s-hover-zoom));
         box-shadow: 0 22px 46px rgba(0, 0, 0, .58);
     }
 }
 
-/* Survol : dégradé léger et boutons en verre */
+/* Hover: light gradient and glass buttons */
 .cardOverlayContainer {
     background: linear-gradient(180deg, rgba(0, 0, 0, .05), rgba(0, 0, 0, .5));
     transition: opacity .25s;
@@ -674,7 +674,7 @@ html:not(.layout-tv) .emby-scroller {
     backdrop-filter: blur(12px);
 }
 
-/* Boutons de lecture des grilles : même pastille partout */
+/* Grid play buttons: same badge everywhere */
 .cardScalable > .cardOverlayButton-br.MuiButtonGroup-root .MuiSvgIcon-root,
 .cardScalable .cardOverlayButton-br:not(.flex) .MuiSvgIcon-root {
     box-sizing: content-box;
@@ -687,20 +687,20 @@ html:not(.layout-tv) .emby-scroller {
     color: #fff;
 }
 
-/* Mobile : le bouton remonte quand il y a une barre de progression */
+/* Phone: the button moves up when there is a progress bar */
 .cardScalable:has(.itemProgressBar, .itemLinearProgress) .cardOverlayButton-br {
     bottom: 16px;
 }
 
-/* Textes alignés à gauche */
+/* Left-aligned text */
 .cardText {
-    display: var(--s-titres-cartes);
-    position: relative;                   /* au-dessus de l'ombre au survol */
+    display: var(--s-card-titles);
+    position: relative;                   /* stays above the hover shadow */
     z-index: 1;
     padding: 1px 2px;
     font-size: .93em;
     font-weight: 550;
-    color: var(--s-texte);
+    color: var(--s-text);
 }
 
 .cardText-first {
@@ -710,7 +710,7 @@ html:not(.layout-tv) .emby-scroller {
 .cardText-secondary {
     font-size: .85em;
     font-weight: 400;
-    color: var(--s-texte-2);
+    color: var(--s-text-2);
 }
 
 .cardTextCentered,
@@ -723,7 +723,7 @@ html:not(.layout-tv) .emby-scroller {
     color: #fff;
 }
 
-/* Progression : trait arrondi détaché du bord */
+/* Progress: rounded line, detached from the edge */
 .innerCardFooterClear {
     left: 10px;
     right: 10px;
@@ -744,7 +744,7 @@ html:not(.layout-tv) .emby-scroller {
     background: var(--s-accent);
 }
 
-/* Pastilles */
+/* Badges */
 .cardIndicators {
     top: 8px;
     right: 8px;
@@ -772,7 +772,7 @@ html:not(.layout-tv) .emby-scroller {
     left: 8px;
 }
 
-/* Même barre dans les bibliothèques, dessinées par un autre composant */
+/* Same bar in libraries, which are rendered by another component */
 .itemLinearProgress.itemLinearProgress {
     left: 10px;
     right: 10px;
@@ -788,7 +788,7 @@ html:not(.layout-tv) .emby-scroller {
     background: var(--s-accent);
 }
 
-/* Rangée "Continuer de regarder" plus généreuse */
+/* Larger "Continue Watching" row */
 @media (min-width: 900px) {
     html:not(.layout-tv) .homeSectionsContainer > .verticalSection .overflowBackdropCard[data-positionticks] {
         width: 26vw;
@@ -801,7 +801,7 @@ html:not(.layout-tv) .emby-scroller {
     }
 }
 
-/* Acteurs : portraits ronds */
+/* Cast: round portraits */
 :is(.personCard, .card[data-type="Person"]) .cardPadder {
     padding-bottom: 100%;
 }
@@ -834,7 +834,7 @@ html:not(.layout-tv) :is(.personCard, .card[data-type="Person"]).overflowPortrai
     width: clamp(112px, 11vw, 190px);
 }
 
-/* Lettres sur le côté */
+/* Letter column */
 .alphaPicker,
 .alphaPicker-fixed {
     font-size: .8em;
@@ -842,12 +842,12 @@ html:not(.layout-tv) :is(.personCard, .card[data-type="Person"]).overflowPortrai
 
 .alphaPickerButton {
     border-radius: 99px;
-    color: var(--s-texte-3);
+    color: var(--s-text-3);
 }
 
 .alphaPickerButton:hover,
 .alphaPickerButton-selected {
-    color: var(--s-texte);
+    color: var(--s-text);
 }
 
 .MuiToggleButtonGroup-root {
@@ -856,11 +856,11 @@ html:not(.layout-tv) :is(.personCard, .card[data-type="Person"]).overflowPortrai
 
 
 /* =====================================================================
-   7. FICHES
-   Trois cas, choisis tout seuls :
-     A. grande image en fond        -> affichage cinéma
-     B. mobile ou fenêtre étroite   -> image en tête, texte centré
-     C. aucune image (acteur, etc.) -> affiche à gauche
+   7. DETAIL PAGES
+   Three cases, picked automatically:
+     A. large background image   -> cinematic layout
+     B. phone or narrow window   -> image on top, centered text
+     C. no image (person, etc.)  -> poster on the left
    ===================================================================== */
 .detailRibbon {
     background: none;
@@ -869,7 +869,7 @@ html:not(.layout-tv) :is(.personCard, .card[data-type="Person"]).overflowPortrai
 .itemMiscInfo {
     font-size: .98em;
     font-weight: 500;
-    color: var(--s-texte-2);
+    color: var(--s-text-2);
 }
 
 .mediaInfoText,
@@ -885,7 +885,7 @@ html:not(.layout-tv) :is(.personCard, .card[data-type="Person"]).overflowPortrai
 .overview {
     font-size: 1.06em;
     line-height: 1.5;
-    color: var(--s-texte);
+    color: var(--s-text);
 }
 
 .tagline {
@@ -896,14 +896,20 @@ html:not(.layout-tv) :is(.personCard, .card[data-type="Person"]).overflowPortrai
 
 .itemTags,
 .itemExternalLinks {
-    color: var(--s-texte-3);
+    color: var(--s-text-3);
 }
 
 .detailsGroupItem .label {
-    color: var(--s-texte-3);
+    color: var(--s-text-2);
 }
 
-/* --- Boutons d'action --- */
+/* Keeps credits readable on bright images */
+.itemDetailsGroup {
+    color: var(--s-text);
+    text-shadow: 0 0 3px rgba(0, 0, 0, .55), 0 1px 14px rgba(0, 0, 0, .75);
+}
+
+/* --- Action buttons --- */
 .mainDetailButtons {
     gap: 10px;
     flex-wrap: wrap;
@@ -915,10 +921,10 @@ html:not(.layout-tv) :is(.personCard, .card[data-type="Person"]).overflowPortrai
     padding: 0 !important;
     border-radius: 99px;
     background: rgba(255, 255, 255, .17);
-    -webkit-backdrop-filter: blur(var(--s-flou)) saturate(160%);
-    backdrop-filter: blur(var(--s-flou)) saturate(160%);
+    -webkit-backdrop-filter: blur(var(--s-blur)) saturate(160%);
+    backdrop-filter: blur(var(--s-blur)) saturate(160%);
     color: #fff;
-    transition: background .25s, transform .3s var(--s-courbe);
+    transition: background .25s, transform .3s var(--s-easing);
 }
 
 .detailButton.detailButton:hover {
@@ -930,7 +936,7 @@ html:not(.layout-tv) :is(.personCard, .card[data-type="Person"]).overflowPortrai
     font-size: 1.45em !important;
 }
 
-/* Lecture : grand bouton plein, libellé repris de Jellyfin donc déjà traduit */
+/* Play: large solid button; the label comes from Jellyfin, already translated */
 .detailButton.btnPlay.btnPlay {
     flex-direction: row;
     gap: .35em;
@@ -938,7 +944,7 @@ html:not(.layout-tv) :is(.personCard, .card[data-type="Person"]).overflowPortrai
     min-width: 168px;
     padding: 0 1.7em 0 1.25em !important;
     background: var(--s-accent);
-    color: var(--s-sur-accent);
+    color: var(--s-on-accent);
     font-size: 1.04em;
     font-weight: 650;
 }
@@ -949,19 +955,19 @@ html:not(.layout-tv) :is(.personCard, .card[data-type="Person"]).overflowPortrai
 
 .detailButton.btnPlay.btnPlay:hover {
     background: var(--s-accent);
-    color: var(--s-sur-accent);
+    color: var(--s-on-accent);
     transform: scale(1.03);
 }
 
 .playstatebutton-icon-played {
-    color: var(--s-oui);
+    color: var(--s-positive);
 }
 
 .ratingbutton-icon-withrating {
-    color: var(--s-coeur);
+    color: var(--s-heart);
 }
 
-/* --- Choix de version, audio et sous-titres --- */
+/* --- Version, audio and subtitle selectors --- */
 .trackSelections {
     margin: .4em 0 1em;
 }
@@ -972,7 +978,7 @@ html:not(.layout-tv) :is(.personCard, .card[data-type="Person"]).overflowPortrai
 }
 
 .trackSelections .selectLabel {
-    color: var(--s-texte-3);
+    color: var(--s-text-3);
 }
 
 .trackSelections .detailTrackSelect:not(:disabled) {
@@ -994,12 +1000,12 @@ html:not(.layout-tv) :is(.personCard, .card[data-type="Person"]).overflowPortrai
     margin: 0 -9px;
 }
 
-/* --------------------------------------------- A. affichage cinéma --- */
+/* --------------------------------------------- A. cinematic layout --- */
 #reactRoot:has(.itemDetailPage:not(.hide)) .backgroundContainer.withBackdrop {
     background:
         linear-gradient(180deg, rgba(0, 0, 0, .35), transparent 22%),
         linear-gradient(90deg, rgba(0, 0, 0, .82), rgba(0, 0, 0, .48) 34%, transparent 66%),
-        linear-gradient(180deg, transparent 42%, rgba(0, 0, 0, .75) 82%, var(--s-fond) 100%);
+        linear-gradient(180deg, transparent 42%, rgba(0, 0, 0, .75) 82%, var(--s-bg) 100%);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
 }
@@ -1023,7 +1029,7 @@ html:not(.layout-tv) :is(.personCard, .card[data-type="Person"]).overflowPortrai
 #reactRoot:has(> .withBackdrop) .itemDetailPage:not(:has(.detailImageContainer .squareCard)) > .detailLogo:not(.hide) {
     display: block;
     top: 11vh;
-    left: var(--s-marge);
+    left: var(--s-gutter);
     right: auto;
     width: min(36vw, 540px);
     height: 22vh;
@@ -1035,7 +1041,7 @@ html:not(.layout-tv) :is(.personCard, .card[data-type="Person"]).overflowPortrai
     display: block;
     height: auto;
     margin: 0;
-    padding: 0 var(--s-marge) !important;
+    padding: 0 var(--s-gutter) !important;
 }
 
 #reactRoot:has(> .withBackdrop) .itemDetailPage h1.itemName,
@@ -1062,7 +1068,7 @@ html:not(.layout-tv) :is(.personCard, .card[data-type="Person"]).overflowPortrai
     padding: 0;
 }
 
-/* Un logo remplace le titre, qui reste lu par les lecteurs d'écran */
+/* A logo replaces the title, which stays available to screen readers */
 #reactRoot:has(> .withBackdrop) .itemDetailPage:has(> .detailLogo:not(.hide)):not(:has(.detailImageContainer .squareCard)) :is(h1.itemName, h1.parentName) {
     position: absolute;
     width: 1px;
@@ -1077,13 +1083,13 @@ html:not(.layout-tv) :is(.personCard, .card[data-type="Person"]).overflowPortrai
     font-size: 1rem;
 }
 
-/* L'affiche s'efface, sauf pour les pochettes carrées (musique) */
+/* The poster is hidden, except for square covers (music) */
 #reactRoot:has(> .withBackdrop) .itemDetailPage .detailImageContainer:not(:has(.squareCard)) {
     display: none;
 }
 
 #reactRoot:has(> .withBackdrop) .itemDetailPage .detailPagePrimaryContent {
-    padding: 0 var(--s-marge) !important;
+    padding: 0 var(--s-gutter) !important;
 }
 
 #reactRoot:has(> .withBackdrop) .itemDetailPage .detailPagePrimaryContent > .detailSection {
@@ -1129,12 +1135,12 @@ html:not(.layout-tv) :is(.personCard, .card[data-type="Person"]).overflowPortrai
     padding-top: .5em;
 }
 
-/* Musique : pochette posée à gauche du texte */
+/* Music: cover on the left of the text */
 #reactRoot:has(> .withBackdrop) .itemDetailPage:has(.detailImageContainer .squareCard) .detailPagePrimaryContainer {
     padding-top: 14vh;
 }
 
-/* ------------------------------------- B. mobile et fenêtre étroite --- */
+/* ------------------------------------- B. phone and narrow window --- */
 #reactRoot:not(:has(> .withBackdrop)) .itemDetailPage > .itemBackdrop[style*="url("] {
     height: 62vh;
     margin-top: 0 !important;
@@ -1182,7 +1188,7 @@ html:not(.layout-tv) :is(.personCard, .card[data-type="Person"]).overflowPortrai
     display: block;
     height: auto;
     margin: 0;
-    padding: 0 var(--s-marge) !important;
+    padding: 0 var(--s-gutter) !important;
     text-align: center;
 }
 
@@ -1197,7 +1203,7 @@ html:not(.layout-tv) :is(.personCard, .card[data-type="Person"]).overflowPortrai
 }
 
 #reactRoot:not(:has(> .withBackdrop)) .itemDetailPage:has(> .itemBackdrop[style*="url("]) .detailPagePrimaryContent {
-    padding: 0 var(--s-marge) !important;
+    padding: 0 var(--s-gutter) !important;
 }
 
 #reactRoot:not(:has(> .withBackdrop)) .itemDetailPage:has(> .itemBackdrop[style*="url("]) .detailPagePrimaryContent > .detailSection {
@@ -1227,7 +1233,7 @@ html:not(.layout-tv) :is(.personCard, .card[data-type="Person"]).overflowPortrai
     text-wrap: balance;
 }
 
-/* Tablette : la barre est en haut, l'image passe dessous */
+/* Tablet: the bar is at the top and the image runs under it */
 @media (min-width: 900px) {
     .layout-mobile #reactRoot .itemDetailPage > .itemBackdrop[style*="url("] {
         margin-top: -68px !important;
@@ -1246,7 +1252,7 @@ html:not(.layout-tv) :is(.personCard, .card[data-type="Person"]).overflowPortrai
     }
 }
 
-/* Bouton Lecture sur toute la largeur du téléphone */
+/* Full-width Play button on phones */
 @media (max-width: 600px) {
     .itemDetailPage .detailButton.btnPlay.btnPlay {
         flex: 1 0 100%;
@@ -1260,11 +1266,11 @@ html:not(.layout-tv) :is(.personCard, .card[data-type="Person"]).overflowPortrai
     }
 }
 
-/* ------------------------------------------------ C. sans grande image --- */
+/* ------------------------------------------------ C. no large image --- */
 html:not(.layout-mobile) #reactRoot:not(:has(> .withBackdrop)) .itemDetailPage:not(:has(> .itemBackdrop[style*="url("])),
 html:not(.layout-mobile) #reactRoot:has(> .withBackdrop) .itemDetailPage:has(.detailImageContainer .squareCard) {
-    --s-pochette: clamp(180px, 22vw, 330px);
-    --s-decalage: calc(var(--s-marge) + var(--s-pochette) + 3vw);
+    --s-cover: clamp(180px, 22vw, 330px);
+    --s-offset: calc(var(--s-gutter) + var(--s-cover) + 3vw);
 }
 
 html:not(.layout-mobile) #reactRoot:not(:has(> .withBackdrop)) .itemDetailPage:not(:has(> .itemBackdrop[style*="url("])) > .itemBackdrop {
@@ -1272,20 +1278,20 @@ html:not(.layout-mobile) #reactRoot:not(:has(> .withBackdrop)) .itemDetailPage:n
 }
 
 html:not(.layout-mobile) #reactRoot:not(:has(> .withBackdrop)) .itemDetailPage:not(:has(> .itemBackdrop[style*="url("])) .detailPagePrimaryContainer {
-    min-height: calc(var(--s-pochette) * 1.5 + 20px);
+    min-height: calc(var(--s-cover) * 1.5 + 20px);
 }
 
 html:not(.layout-mobile) #reactRoot:not(:has(> .withBackdrop)) .itemDetailPage:not(:has(> .itemBackdrop[style*="url("])):has(.detailImageContainer .squareCard) .detailPagePrimaryContainer {
-    min-height: calc(var(--s-pochette) + 20px);
+    min-height: calc(var(--s-cover) + 20px);
 }
 
 html:not(.layout-mobile) #reactRoot:not(:has(> .withBackdrop)) .itemDetailPage:not(:has(> .itemBackdrop[style*="url("])) .detailImageContainer .card,
 html:not(.layout-mobile) #reactRoot:has(> .withBackdrop) .itemDetailPage:has(.detailImageContainer .squareCard) .detailImageContainer .card {
     position: absolute;
     top: auto;
-    left: var(--s-marge);
+    left: var(--s-gutter);
     float: none;
-    width: var(--s-pochette);
+    width: var(--s-cover);
     max-width: none;
     max-height: none;
     margin: 0;
@@ -1296,12 +1302,12 @@ html:not(.layout-mobile) #reactRoot:has(> .withBackdrop) .itemDetailPage:has(.de
     display: block;
     height: auto;
     margin: 0;
-    padding: 0 var(--s-marge) 0 var(--s-decalage) !important;
+    padding: 0 var(--s-gutter) 0 var(--s-offset) !important;
 }
 
 html:not(.layout-mobile) #reactRoot:not(:has(> .withBackdrop)) .itemDetailPage:not(:has(> .itemBackdrop[style*="url("])) .detailPagePrimaryContent,
 html:not(.layout-mobile) #reactRoot:has(> .withBackdrop) .itemDetailPage:has(.detailImageContainer .squareCard) .detailPagePrimaryContent {
-    padding: 0 var(--s-marge) 0 var(--s-decalage) !important;
+    padding: 0 var(--s-gutter) 0 var(--s-offset) !important;
 }
 
 html:not(.layout-mobile) #reactRoot:not(:has(> .withBackdrop)) .itemDetailPage:not(:has(> .itemBackdrop[style*="url("])) .detailSectionContent {
@@ -1325,7 +1331,7 @@ html:not(.layout-mobile) #reactRoot:not(:has(> .withBackdrop)) .itemDetailPage h
 }
 
 
-/* Pochettes et portraits sur téléphone : centrés au-dessus du nom */
+/* Covers and portraits on phones: centered above the name */
 .layout-mobile .itemDetailPage:not(:has(> .itemBackdrop[style*="url("])) > .itemBackdrop {
     height: calc(28px + env(safe-area-inset-top)) !important;
     margin-top: 0 !important;
@@ -1356,10 +1362,10 @@ html:not(.layout-mobile) #reactRoot:not(:has(> .withBackdrop)) .itemDetailPage h
 }
 
 .layout-mobile .itemDetailPage .detailRibbon {
-    padding: 0 var(--s-marge) !important;
+    padding: 0 var(--s-gutter) !important;
 }
 
-/* Portrait d'acteur en rond */
+/* Round portrait for people */
 .layout-mobile .itemDetailPage:has(#itemBirthday:not(:empty), #itemBirthLocation:not(:empty)) .infoWrapper .detailImageContainer .card .cardScalable,
 .layout-mobile .itemDetailPage:has(#itemBirthday:not(:empty), #itemBirthLocation:not(:empty)) .infoWrapper .detailImageContainer .card .cardImageContainer,
 .layout-mobile .itemDetailPage:has(#itemBirthday:not(:empty), #itemBirthLocation:not(:empty)) .infoWrapper .detailImageContainer .card .cardPadder {
@@ -1372,7 +1378,7 @@ html:not(.layout-mobile) #reactRoot:not(:has(> .withBackdrop)) .itemDetailPage h
 
 
 /* =====================================================================
-   8. LISTES ET ÉPISODES
+   8. LISTS AND EPISODES
    ===================================================================== */
 .listItem {
     border-radius: 12px;
@@ -1388,13 +1394,13 @@ html:not(.layout-mobile) #reactRoot:not(:has(> .withBackdrop)) .itemDetailPage h
 }
 
 .listItemBodyText {
-    color: var(--s-texte);
+    color: var(--s-text);
     font-weight: 500;
 }
 
 .listItemBodyText.secondary,
 .listItem .secondary {
-    color: var(--s-texte-2);
+    color: var(--s-text-2);
     font-weight: 400;
 }
 
@@ -1409,7 +1415,7 @@ html:not(.layout-mobile) #reactRoot:not(:has(> .withBackdrop)) .itemDetailPage h
 
 .listItemIcon:not(.listItemIcon-transparent) {
     background: rgba(255, 255, 255, .14);
-    color: var(--s-texte);
+    color: var(--s-text);
 }
 
 .paperList,
@@ -1419,17 +1425,17 @@ html:not(.layout-mobile) #reactRoot:not(:has(> .withBackdrop)) .itemDetailPage h
     overflow: hidden;
 }
 
-/* Épisodes d'une saison : grandes vignettes, titre et résumé dessous */
+/* Season episodes: large thumbnails with title and overview below */
 html:not(.layout-tv) #childrenContent > .vertical-list:has(> [data-type="Episode"]) {
     display: flex;
     flex-direction: row;
     flex-wrap: var(--s-episodes);
     gap: 26px 20px;
-    margin: 0 calc(var(--s-marge) * -1);
-    padding: 6px var(--s-marge) 16px !important;
+    margin: 0 calc(var(--s-gutter) * -1);
+    padding: 6px var(--s-gutter) 16px !important;
     overflow-x: auto;
     scroll-snap-type: x proximity;
-    scroll-padding-left: var(--s-marge);
+    scroll-padding-left: var(--s-gutter);
     scrollbar-width: thin;
 }
 
@@ -1455,7 +1461,7 @@ html:not(.layout-tv) #childrenContent [data-type="Episode"] .listItemImage {
     height: auto;
     aspect-ratio: 16 / 9;
     margin: 0 !important;
-    border-radius: var(--s-r-carte);
+    border-radius: var(--s-radius-card);
     box-shadow: 0 6px 20px rgba(0, 0, 0, .34), inset 0 0 0 .75px rgba(255, 255, 255, .14);
     overflow: hidden;
 }
@@ -1508,16 +1514,16 @@ html:not(.layout-tv) #childrenContent [data-type="Episode"] .endsAt {
 
 html:not(.layout-tv) #childrenContent [data-type="Episode"] .listViewUserDataButtons {
     margin-left: -8px;
-    color: var(--s-texte-2);
+    color: var(--s-text-2);
 }
 
 .listItemButton {
-    color: var(--s-texte-2);
+    color: var(--s-text-2);
 }
 
 
 /* =====================================================================
-   9. MUSIQUE ET BARRE DE LECTURE
+   9. MUSIC AND NOW PLAYING BAR
    ===================================================================== */
 .appfooter {
     background: none;
@@ -1533,11 +1539,11 @@ html:not(.layout-tv) #childrenContent [data-type="Episode"] .listViewUserDataBut
     margin: 0 auto calc(14px + env(safe-area-inset-bottom));
     width: calc(100% - 28px);
     border-radius: 18px;
-    background: var(--s-verre-fort);
-    -webkit-backdrop-filter: blur(var(--s-flou)) saturate(180%);
-    backdrop-filter: blur(var(--s-flou)) saturate(180%);
-    box-shadow: inset 0 0 0 .5px var(--s-lisere), 0 14px 44px rgba(0, 0, 0, .5);
-    color: var(--s-texte);
+    background: var(--s-glass-strong);
+    -webkit-backdrop-filter: blur(var(--s-blur)) saturate(180%);
+    backdrop-filter: blur(var(--s-blur)) saturate(180%);
+    box-shadow: inset 0 0 0 .5px var(--s-hairline), 0 14px 44px rgba(0, 0, 0, .5);
+    color: var(--s-text);
 }
 
 .nowPlayingBar-hidden {
@@ -1572,7 +1578,7 @@ html:not(.layout-tv) #childrenContent [data-type="Episode"] .listViewUserDataBut
     }
 }
 
-/* Curseurs */
+/* Sliders */
 .mdl-slider::-webkit-slider-thumb {
     background: #fff;
     box-shadow: 0 1px 6px rgba(0, 0, 0, .5);
@@ -1605,7 +1611,7 @@ html:not(.layout-tv) #childrenContent [data-type="Episode"] .listViewUserDataBut
 .sliderBubble {
     overflow: hidden;
     border-radius: 12px;
-    background: var(--s-verre-fort);
+    background: var(--s-glass-strong);
     box-shadow: 0 10px 30px rgba(0, 0, 0, .5);
 }
 
@@ -1616,7 +1622,7 @@ html:not(.layout-tv) #childrenContent [data-type="Episode"] .listViewUserDataBut
 
 
 /* =====================================================================
-   10. LECTEUR VIDÉO
+   10. VIDEO PLAYER
    ===================================================================== */
 .videoOsdBottom {
     padding-top: 9em;
@@ -1629,12 +1635,12 @@ html:not(.layout-tv) #childrenContent [data-type="Episode"] .listViewUserDataBut
 
 .osdHeader .headerButton {
     background: rgba(40, 40, 44, .5);
-    -webkit-backdrop-filter: blur(var(--s-flou));
-    backdrop-filter: blur(var(--s-flou));
+    -webkit-backdrop-filter: blur(var(--s-blur));
+    backdrop-filter: blur(var(--s-blur));
 }
 
 .osdControls {
-    padding: 0 var(--s-marge);
+    padding: 0 var(--s-gutter);
 }
 
 .osdTextContainer {
@@ -1648,7 +1654,7 @@ html:not(.layout-tv) #childrenContent [data-type="Episode"] .listViewUserDataBut
 
 .osdSecondaryMediaInfo {
     padding-left: 0 !important;
-    color: var(--s-texte-2);
+    color: var(--s-text-2);
 }
 
 .osdPositionText,
@@ -1657,7 +1663,7 @@ html:not(.layout-tv) #childrenContent [data-type="Episode"] .listViewUserDataBut
     font-variant-numeric: tabular-nums;
     font-size: .92em;
     font-weight: 500;
-    color: var(--s-texte-2);
+    color: var(--s-text-2);
 }
 
 .videoOsdBottom .paper-icon-button-light {
@@ -1669,7 +1675,7 @@ html:not(.layout-tv) #childrenContent [data-type="Episode"] .listViewUserDataBut
     color: #fff;
 }
 
-/* Lecture, retour et avance rapides au centre de l'écran */
+/* Play, rewind and fast forward in the center of the screen */
 html:not(.layout-tv) .videoOsdBottom .osdControls {
     position: static;
 }
@@ -1690,9 +1696,9 @@ html:not(.layout-tv) .videoOsdBottom .buttons > div[dir="ltr"] .paper-icon-butto
     margin: 0;
     padding: 0;
     background: rgba(30, 30, 34, .5);
-    -webkit-backdrop-filter: blur(var(--s-flou)) saturate(170%);
-    backdrop-filter: blur(var(--s-flou)) saturate(170%);
-    box-shadow: inset 0 0 0 .5px var(--s-lisere);
+    -webkit-backdrop-filter: blur(var(--s-blur)) saturate(170%);
+    backdrop-filter: blur(var(--s-blur)) saturate(170%);
+    box-shadow: inset 0 0 0 .5px var(--s-hairline);
 }
 
 html:not(.layout-tv) .videoOsdBottom .buttons > div[dir="ltr"] .btnPause {
@@ -1723,7 +1729,7 @@ html:not(.layout-tv) .videoOsdBottom .buttons > div[dir="ltr"] .paper-icon-butto
     }
 }
 
-/* Passer l'intro, épisode suivant */
+/* Skip intro, next episode */
 .skip-button {
     border: 0;
     border-radius: 99px;
@@ -1739,7 +1745,7 @@ html:not(.layout-tv) .videoOsdBottom .buttons > div[dir="ltr"] .paper-icon-butto
 
 .upNextContainer,
 .upNextDialog {
-    border-radius: var(--s-r-panneau);
+    border-radius: var(--s-radius-panel);
 }
 
 .upNextDialog-button.btnStartNow {
@@ -1748,14 +1754,14 @@ html:not(.layout-tv) .videoOsdBottom .buttons > div[dir="ltr"] .paper-icon-butto
 }
 
 .upNextContainer {
-    background: var(--s-verre-fort);
-    -webkit-backdrop-filter: blur(var(--s-flou)) saturate(180%);
-    backdrop-filter: blur(var(--s-flou)) saturate(180%);
+    background: var(--s-glass-strong);
+    -webkit-backdrop-filter: blur(var(--s-blur)) saturate(180%);
+    backdrop-filter: blur(var(--s-blur)) saturate(180%);
 }
 
 .iconOsd {
-    border-radius: var(--s-r-panneau);
-    background: var(--s-verre-fort);
+    border-radius: var(--s-radius-panel);
+    background: var(--s-glass-strong);
 }
 
 .playerStats {
@@ -1765,24 +1771,24 @@ html:not(.layout-tv) .videoOsdBottom .buttons > div[dir="ltr"] .paper-icon-butto
 
 
 /* =====================================================================
-   11. MENUS, DIALOGUES, FORMULAIRES
+   11. MENUS, DIALOGS, FORMS
    ===================================================================== */
 .dialog:not(.dialog-fullscreen):not(.dialog-fixedSize),
 .MuiMenu-paper.MuiMenu-paper,
 .MuiPopover-paper.MuiPopover-paper,
 .MuiDialog-paper.MuiDialog-paper {
     border-radius: 16px !important;
-    background: var(--s-verre-fort);
+    background: var(--s-glass-strong);
     background-image: none;
-    -webkit-backdrop-filter: blur(calc(var(--s-flou) * 1.4)) saturate(180%);
-    backdrop-filter: blur(calc(var(--s-flou) * 1.4)) saturate(180%);
-    box-shadow: inset 0 0 0 .5px var(--s-lisere), 0 24px 70px rgba(0, 0, 0, .6);
-    color: var(--s-texte);
+    -webkit-backdrop-filter: blur(calc(var(--s-blur) * 1.4)) saturate(180%);
+    backdrop-filter: blur(calc(var(--s-blur) * 1.4)) saturate(180%);
+    box-shadow: inset 0 0 0 .5px var(--s-hairline), 0 24px 70px rgba(0, 0, 0, .6);
+    color: var(--s-text);
 }
 
 .dialog-fullscreen,
 .dialog-fixedSize {
-    background: var(--s-fond-2);
+    background: var(--s-surface);
 }
 
 .dialogBackdropOpened {
@@ -1811,7 +1817,7 @@ html:not(.layout-tv) .videoOsdBottom .buttons > div[dir="ltr"] .paper-icon-butto
 }
 
 .actionsheetMenuItemIcon {
-    color: var(--s-texte-2);
+    color: var(--s-text-2);
 }
 
 .actionsheetDivider {
@@ -1827,7 +1833,7 @@ html:not(.layout-tv) .videoOsdBottom .buttons > div[dir="ltr"] .paper-icon-butto
     min-height: 42px;
 }
 
-/* Boutons */
+/* Buttons */
 .raised,
 .MuiButton-contained.MuiButton-contained {
     border-radius: 99px;
@@ -1836,7 +1842,7 @@ html:not(.layout-tv) .videoOsdBottom .buttons > div[dir="ltr"] .paper-icon-butto
 }
 
 .raised:not(.button-submit):not(.button-delete) {
-    color: var(--s-texte);
+    color: var(--s-text);
 }
 
 .raised.button-submit:hover {
@@ -1859,10 +1865,10 @@ html:not(.layout-tv) .videoOsdBottom .buttons > div[dir="ltr"] .paper-icon-butto
 }
 
 .button-flat:hover {
-    color: var(--s-texte);
+    color: var(--s-text);
 }
 
-/* Champs */
+/* Fields */
 .emby-input,
 .emby-textarea,
 .emby-select-withcolor {
@@ -1870,24 +1876,24 @@ html:not(.layout-tv) .videoOsdBottom .buttons > div[dir="ltr"] .paper-icon-butto
     border-radius: 12px;
     padding-left: .85em;
     background: rgba(255, 255, 255, .1);
-    color: var(--s-texte);
+    color: var(--s-text);
 }
 
 .emby-select-withcolor > option {
-    background: var(--s-fond-2);
+    background: var(--s-surface);
 }
 
 .emby-input:focus,
 .emby-textarea:focus,
 .emby-select-withcolor:focus {
-    border-color: var(--s-lien) !important;
+    border-color: var(--s-link) !important;
     background-color: rgba(255, 255, 255, .14);
 }
 
 .inputLabelFocused,
 .selectLabelFocused,
 .textareaLabelFocused {
-    color: var(--s-lien);
+    color: var(--s-link);
 }
 
 .MuiFilledInput-root {
@@ -1901,25 +1907,25 @@ html:not(.layout-tv) .videoOsdBottom .buttons > div[dir="ltr"] .paper-icon-butto
 }
 
 .MuiFilledInput-root.Mui-focused {
-    box-shadow: inset 0 0 0 1.5px var(--s-lien);
+    box-shadow: inset 0 0 0 1.5px var(--s-link);
 }
 
-/* Cases à cocher */
+/* Checkboxes */
 .checkboxOutline {
     border-radius: 7px;
 }
 
 .emby-checkbox:checked + span + .checkboxOutline {
-    border-color: var(--s-case);
-    background: var(--s-case);
+    border-color: var(--s-checkbox);
+    background: var(--s-checkbox);
 }
 
 .emby-checkbox:checked + span + .checkboxOutline > .checkboxIcon {
-    color: var(--s-case-coche);
+    color: var(--s-checkbox-mark);
 }
 
 .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track {
-    background: var(--s-oui) !important;
+    background: var(--s-positive) !important;
     opacity: 1 !important;
 }
 
@@ -1929,7 +1935,7 @@ html:not(.layout-tv) .videoOsdBottom .buttons > div[dir="ltr"] .paper-icon-butto
     box-shadow: 0 12px 40px rgba(0, 0, 0, .5);
 }
 
-/* Réglages : listes groupées */
+/* Settings: grouped lists */
 .userPreferencesPage .readOnlyContent {
     max-width: 42rem;
     margin: 0 auto;
@@ -1974,12 +1980,12 @@ html:not(.layout-tv) .videoOsdBottom .buttons > div[dir="ltr"] .paper-icon-butto
     width: 7px;
     height: 7px;
     margin: 0 .8em 0 auto;
-    border: solid var(--s-texte-3);
+    border: solid var(--s-text-3);
     border-width: 2px 2px 0 0;
     transform: rotate(45deg);
 }
 
-/* Recherche */
+/* Search */
 .searchFieldsInner {
     max-width: 46em;
     padding: .4em 0;
@@ -1999,16 +2005,16 @@ html:not(.layout-tv) .videoOsdBottom .buttons > div[dir="ltr"] .paper-icon-butto
 .searchfields-icon {
     align-self: center;
     margin: 0 .35em 0 0;
-    color: var(--s-texte-3);
+    color: var(--s-text-3);
 }
 
 .searchSuggestions a {
-    color: var(--s-texte);
+    color: var(--s-text);
 }
 
 
 /* =====================================================================
-   12. CONNEXION
+   12. SIGN-IN
    ===================================================================== */
 #reactRoot:has(#loginPage:not(.hide)) .backgroundContainer.withBackdrop {
     background: linear-gradient(180deg, rgba(0, 0, 0, .3), rgba(0, 0, 0, .72));
@@ -2021,7 +2027,7 @@ html:not(.layout-tv) .videoOsdBottom .buttons > div[dir="ltr"] .paper-icon-butto
     font-weight: 700;
 }
 
-/* Rien à naviguer avant d'être connecté */
+/* Nothing to navigate before signing in */
 body:has(#loginPage:not(.hide)) .MuiAppBar-root {
     visibility: hidden;
 }
@@ -2041,10 +2047,10 @@ body:has(#loginPage:not(.hide)) .MuiAppBar-root {
     width: min(100%, 26rem);
     padding: 1.4em 1.8em 1.6em;
     border-radius: 26px;
-    background: var(--s-verre);
-    -webkit-backdrop-filter: blur(calc(var(--s-flou) * 1.4)) saturate(170%);
-    backdrop-filter: blur(calc(var(--s-flou) * 1.4)) saturate(170%);
-    box-shadow: inset 0 0 0 .5px var(--s-lisere), 0 30px 80px rgba(0, 0, 0, .5);
+    background: var(--s-glass);
+    -webkit-backdrop-filter: blur(calc(var(--s-blur) * 1.4)) saturate(170%);
+    backdrop-filter: blur(calc(var(--s-blur) * 1.4)) saturate(170%);
+    box-shadow: inset 0 0 0 .5px var(--s-hairline), 0 30px 80px rgba(0, 0, 0, .5);
 }
 
 #loginPage .readOnlyContent {
@@ -2059,8 +2065,8 @@ body:has(#loginPage:not(.hide)) .MuiAppBar-root {
 
 #loginPage .readOnlyContent .raised {
     background: rgba(255, 255, 255, .13);
-    -webkit-backdrop-filter: blur(var(--s-flou));
-    backdrop-filter: blur(var(--s-flou));
+    -webkit-backdrop-filter: blur(var(--s-blur));
+    backdrop-filter: blur(var(--s-blur));
 }
 
 #loginPage .readOnlyContent .raised:hover {
@@ -2105,7 +2111,7 @@ body:has(#loginPage:not(.hide)) .MuiAppBar-root {
 
 
 /* =====================================================================
-   13. TV EN DIRECT
+   13. LIVE TV
    ===================================================================== */
 .programCell,
 .guide-channelHeaderCell {
@@ -2152,22 +2158,22 @@ body:has(#loginPage:not(.hide)) .MuiAppBar-root {
 
 
 /* =====================================================================
-   14. MODE TV - pensé pour la télécommande
+   14. TV MODE - designed for remote controls
    ===================================================================== */
-/* La télécommande démarre sur la première rangée de Jellyfin : on garde son ordre */
+/* The remote starts on the first Jellyfin row, so its order is kept */
 .layout-tv {
     --s-hero: 26vh;
-    --s-reprise-ordre: 0;
+    --s-resume-order: 0;
 }
 
 .layout-tv .card .cardScalable {
-    transition: transform .3s var(--s-courbe), box-shadow .3s var(--s-courbe);
+    transition: transform .3s var(--s-easing), box-shadow .3s var(--s-easing);
 }
 
 .layout-tv .card.show-focus:not(.show-animation) .cardBox:not(.visualCardBox) .cardScalable,
 .layout-tv .card.show-focus:not(.show-animation) .cardBox.visualCardBox {
     border: 0;
-    border-radius: var(--s-r-carte);
+    border-radius: var(--s-radius-card);
 }
 
 .layout-tv .card.show-animation:focus > .cardBox {
@@ -2181,7 +2187,7 @@ body:has(#loginPage:not(.hide)) .MuiAppBar-root {
 
 .layout-tv .card .cardText {
     opacity: .75;
-    transition: transform .3s var(--s-courbe), opacity .3s;
+    transition: transform .3s var(--s-easing), opacity .3s;
 }
 
 .layout-tv .card:focus .cardText {
@@ -2263,15 +2269,15 @@ body:has(#loginPage:not(.hide)) .MuiAppBar-root {
 
 
 /* =====================================================================
-   15. EXTENSION MEDIA BAR (3.x) - le carrousel de l'accueil
-   Sans l'extension, cette partie ne fait rien.
+   15. MEDIA BAR PLUGIN (3.x) - the home page carousel
+   Has no effect without the plugin.
    ===================================================================== */
 :root:root {
-    --slideshow-font: var(--s-police);
+    --slideshow-font: var(--s-font);
     --slideshow-bottom-fade: linear-gradient(to top, transparent, rgba(0, 0, 0, .28) 16%, #000 48%);
 }
 
-/* L'extension réserve déjà sa place : pas de deuxième marge ni de deuxième image */
+/* The plugin already reserves its space: no second margin, no second image */
 body:has(#slides-container) #reactRoot .homeSectionsContainer {
     padding-top: 0;
 }
@@ -2301,13 +2307,13 @@ body:has(#slides-container) #reactRoot:has(#indexPage:not(.hide) #homeTab.is-act
     filter: drop-shadow(0 4px 22px rgba(0, 0, 0, .5));
 }
 
-/* Le trait de progression fait double emploi avec les points */
+/* The progress line duplicates the dots */
 #slides-container .spec-rail {
     display: none;
 }
 
 #slides-container .spec-line.spec-line {
-    font-family: var(--s-police);
+    font-family: var(--s-font);
     font-size: .95rem;
     font-weight: 500;
     letter-spacing: -.005em;
@@ -2341,11 +2347,11 @@ body:has(#slides-container) #reactRoot:has(#indexPage:not(.hide) #homeTab.is-act
 #slides-container .plot.plot {
     font-size: 1.04rem;
     line-height: 1.45;
-    color: var(--s-texte);
+    color: var(--s-text);
     text-shadow: 0 1px 12px rgba(0, 0, 0, .5);
 }
 
-/* Boutons identiques à ceux des fiches */
+/* Same buttons as on detail pages */
 #slides-container .button-container {
     gap: 10px;
 }
@@ -2359,8 +2365,8 @@ body:has(#slides-container) #reactRoot:has(#indexPage:not(.hide) #homeTab.is-act
     padding: 0 1.7em 0 1.25em !important;
     border-radius: 99px;
     background: var(--s-accent);
-    color: var(--s-sur-accent);
-    font-family: var(--s-police);
+    color: var(--s-on-accent);
+    font-family: var(--s-font);
     font-size: 1.04rem;
     font-weight: 650;
 }
@@ -2373,7 +2379,7 @@ body:has(#slides-container) #reactRoot:has(#indexPage:not(.hide) #homeTab.is-act
     transform: scale(1.03);
 }
 
-/* L'extension n'est pas traduite : "Play" devient "Lecture" si Jellyfin est en français */
+/* The plugin is not translated: "Play" becomes "Lecture" when Jellyfin is in French */
 #slides-container .play-text:lang(fr) {
     font-size: 0;
 }
@@ -2389,8 +2395,8 @@ body:has(#slides-container) #reactRoot:has(#indexPage:not(.hide) #homeTab.is-act
     height: 48px;
     border: 0;
     background: rgba(255, 255, 255, .17);
-    -webkit-backdrop-filter: blur(var(--s-flou)) saturate(160%);
-    backdrop-filter: blur(var(--s-flou)) saturate(160%);
+    -webkit-backdrop-filter: blur(var(--s-blur)) saturate(160%);
+    backdrop-filter: blur(var(--s-blur)) saturate(160%);
 }
 
 #slides-container .detail-button:hover,
@@ -2399,10 +2405,10 @@ body:has(#slides-container) #reactRoot:has(#indexPage:not(.hide) #homeTab.is-act
 }
 
 #slides-container .favorite-button.favorited {
-    color: var(--s-coeur);
+    color: var(--s-heart);
 }
 
-/* Réglages, son et pause : petites pastilles alignées sous la barre */
+/* Settings, sound and pause: small badges aligned below the bar */
 #slides-container :is(.ss-settings-toggle, .volume-toggle, .pause-button) {
     display: grid;
     place-items: center;
@@ -2412,8 +2418,8 @@ body:has(#slides-container) #reactRoot:has(#indexPage:not(.hide) #homeTab.is-act
     height: 38px;
     border-radius: 50%;
     background: rgba(30, 30, 34, .5);
-    -webkit-backdrop-filter: blur(var(--s-flou));
-    backdrop-filter: blur(var(--s-flou));
+    -webkit-backdrop-filter: blur(var(--s-blur));
+    backdrop-filter: blur(var(--s-blur));
     text-shadow: none;
 }
 
@@ -2422,15 +2428,15 @@ body:has(#slides-container) #reactRoot:has(#indexPage:not(.hide) #homeTab.is-act
 }
 
 #slides-container .pause-button {
-    right: var(--s-marge);
+    right: var(--s-gutter);
 }
 
 #slides-container .volume-toggle {
-    right: calc(var(--s-marge) + 46px);
+    right: calc(var(--s-gutter) + 46px);
 }
 
 #slides-container .ss-settings-toggle {
-    right: calc(var(--s-marge) + 92px);
+    right: calc(var(--s-gutter) + 92px);
 }
 
 @media (hover: hover) {
@@ -2446,17 +2452,17 @@ body:has(#slides-container) #reactRoot:has(#indexPage:not(.hide) #homeTab.is-act
 #slides-container .arrow {
     border: 0;
     background: rgba(30, 30, 34, .5);
-    -webkit-backdrop-filter: blur(var(--s-flou));
-    backdrop-filter: blur(var(--s-flou));
+    -webkit-backdrop-filter: blur(var(--s-blur));
+    backdrop-filter: blur(var(--s-blur));
 }
 
 @media (min-width: 768px) {
     #slides-container {
-        --slideshow-gutter: var(--s-marge);
+        --slideshow-gutter: var(--s-gutter);
     }
 
     #slides-container.layout-marquee {
-        --slideshow-gutter: var(--s-marge);
+        --slideshow-gutter: var(--s-gutter);
         --mq-logo-height: clamp(5rem, 19vh, 13rem);
     }
 
@@ -2465,7 +2471,7 @@ body:has(#slides-container) #reactRoot:has(#indexPage:not(.hide) #homeTab.is-act
     }
 }
 
-/* Téléphone : même présentation centrée que les fiches */
+/* Phone: same centered layout as detail pages */
 @media (max-width: 767px) and (orientation: portrait) {
     :root.sspure-marquee {
         --slideshow-height: 78vh;
@@ -2513,7 +2519,7 @@ body:has(#slides-container) #reactRoot:has(#indexPage:not(.hide) #homeTab.is-act
         font-size: .88rem;
     }
 
-    /* Trop long pour une ligne : on passe à deux, centrées, sans rien couper */
+    /* Too long for one line: wrap onto two centered lines, nothing cut off */
     #slides-container.layout-marquee .spec-line.spec-line {
         flex-wrap: wrap;
         overflow: visible;
@@ -2544,16 +2550,16 @@ body:has(#slides-container) #reactRoot:has(#indexPage:not(.hide) #homeTab.is-act
     }
 
     #slides-container .ss-settings-toggle {
-        right: calc(var(--s-marge) + 46px);
+        right: calc(var(--s-gutter) + 46px);
     }
 }
 
-/* L'extension masque par erreur l'accroche des films sur les fiches */
+/* The plugin unintentionally hides movie taglines on detail pages */
 .itemDetailPage .tagline:not(.hide) {
     display: block;
 }
 
-/* Télécommande : tout en plus grand */
+/* Remote control: everything larger */
 .layout-tv #slides-container .play-button.play-button {
     height: 72px;
     min-width: 250px;
@@ -2578,25 +2584,25 @@ body:has(#slides-container) #reactRoot:has(#indexPage:not(.hide) #homeTab.is-act
     font-size: 1.4rem;
 }
 
-/* Panneau de réglages de l'extension */
+/* Plugin settings panel */
 .ss-settings {
     border: 0;
     border-radius: 18px;
-    background: var(--s-verre-fort);
-    font-family: var(--s-police);
-    box-shadow: inset 0 0 0 .5px var(--s-lisere), 0 24px 70px rgba(0, 0, 0, .6);
+    background: var(--s-glass-strong);
+    font-family: var(--s-font);
+    box-shadow: inset 0 0 0 .5px var(--s-hairline), 0 24px 70px rgba(0, 0, 0, .6);
 }
 
 .ss-switch:checked {
-    background: var(--s-oui);
+    background: var(--s-positive);
 }
 
 
 /* =====================================================================
-   16. ACCESSIBILITÉ
+   16. ACCESSIBILITY
    ===================================================================== */
 html:not(.layout-tv) :is(a, button, [tabindex="0"]):focus-visible {
-    outline: 2.5px solid var(--s-lien) !important;
+    outline: 2.5px solid var(--s-link) !important;
     outline-offset: 2px;
 }
 
@@ -2620,8 +2626,8 @@ html:not(.layout-tv) .cardContent:focus-visible {
 
 @media (prefers-reduced-transparency: reduce) {
     :root {
-        --s-flou: 0px;
-        --s-verre: rgba(34, 34, 37, .97);
-        --s-verre-fort: rgba(28, 28, 30, .99);
+        --s-blur: 0px;
+        --s-glass: rgba(34, 34, 37, .97);
+        --s-glass-strong: rgba(28, 28, 30, .99);
     }
 }

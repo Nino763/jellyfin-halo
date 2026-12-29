@@ -1,43 +1,66 @@
 # Séance
 
-Thème cinéma pour Jellyfin Web 12.x : grandes images, verre dépoli, fiches plein écran, barre flottante sur téléphone.
+A cinematic theme for Jellyfin Web 12.x, with large artwork, frosted glass, full-screen detail pages and a floating bar on phones. Pure CSS, with no external fonts or images.
 
-![Aperçu](apercu-seance.png)
+*Séance* is French for a film screening.
+
+![Theme preview](preview.png)
+
+*Titles and artwork are fictional. The home page is shown with the optional Media Bar plugin.*
 
 ## Installation
 
-Dans Jellyfin : **Tableau de bord > Slogan > Code CSS personnalisé**, puis colle cette ligne tout en haut :
+1. Open **Dashboard > Branding > Custom CSS code**.
+2. Paste this line at the very top:
 
-```css
-@import url('https://cdn.jsdelivr.net/gh/Nino763/jellyfin-seance@main/seance.css');
-```
+   ```css
+   @import url('https://cdn.jsdelivr.net/gh/Nino763/jellyfin-seance@main/seance.css');
+   ```
 
-Enregistre et recharge la page.
+3. Save, then reload the page.
 
-Sur chaque appareil, dans **Paramètres > Affichage** :
+Recommended settings on each device, under **Settings > Display**:
 
-- Thème : Sombre
-- Arrière-plans : activé
-- Bannière des détails : activé
+| Setting | Value |
+| --- | --- |
+| Theme | Dark |
+| Backdrops | On |
+| Details Banner | On |
 
-## Personnaliser
+## Customization
 
-Ajoute tes réglages sous la ligne `@import`, sans toucher au fichier :
+Variables can be overridden below the `@import` line, without editing the file:
 
 ```css
 :root {
-    --s-accent: #ffb000;       /* boutons, progression, onglet actif */
-    --s-case: #30d158;         /* cases à cocher */
-    --s-flou: 0px;             /* coupe le verre dépoli sur un appareil lent */
-    --s-episodes: wrap;        /* épisodes en grille plutôt qu'en rangée */
-    --s-titres-cartes: none;   /* masque les titres sous les affiches */
+    --s-accent: #ffb000;
+    --s-blur: 0px;
 }
 ```
 
-La liste complète est au début de `seance.css`.
+| Variable | Purpose | Default |
+| --- | --- | --- |
+| `--s-accent` | Buttons, progress bars, active tab | `#fff` |
+| `--s-checkbox` | Checkboxes | accent color |
+| `--s-blur` | Frosted glass strength (`0px` for slow devices) | `28px` |
+| `--s-hero` | Image height at the top of the home page, without Media Bar | `46vh` |
+| `--s-episodes` | Episodes as a scrolling row (`nowrap`) or a grid (`wrap`) | `nowrap` |
+| `--s-card-titles` | Titles below posters (`none` to hide them) | `block` |
+| `--s-resume-order` | "Continue Watching" first (`-1`) or Jellyfin's own order (`0`) | `-1` |
 
-## Compatibilité
+The full list is at the top of `seance.css`.
 
-- Testé avec Jellyfin Web 12.4 dans Chromium et WebKit (le moteur de Safari).
-- Compatible avec l'extension Media Bar 3.x.
-- Fonctionne dans les applis qui utilisent l'interface web. Sans effet sur Swiftfin, Android TV et Roku, ni sur le tableau de bord d'administration.
+## Compatibility
+
+- Tested with the Jellyfin Web 12.4 interface in Chromium and WebKit.
+- Supports the Media Bar plugin 3.x.
+- Applies to browsers and to apps that use the web interface.
+- Has no effect on native apps (Swiftfin, Android TV, Roku) or on the admin dashboard.
+
+## Updates
+
+New versions are delivered automatically through jsDelivr and can take a few hours to appear.
+
+---
+
+Independent project, not affiliated with Jellyfin or Media Bar.
