@@ -2220,6 +2220,48 @@ body:has(#loginPage:not(.hide)) .MuiAppBar-root {
     color: #fff;
 }
 
+/* Breathing room above the bar; the page below keeps its position.
+   Jellyfin clips the bar, which cut off the circle around selected icons */
+.layout-tv .skinHeader:not(.osdHeader) {
+    contain: layout style;
+    padding-top: 22px;
+    margin-bottom: -22px;
+}
+
+/* Header: room above the menu, and the selected button is no longer cut off */
+.layout-tv .skinHeader {
+    padding-top: 18px;
+    contain: layout style;
+}
+
+/* Menu on the same line as the search button, whatever the TV's scaling */
+@media (min-width: 1200px) {
+    .layout-tv .headerTop {
+        padding: 12px 16px;
+    }
+
+    .layout-tv .headerTabs {
+        position: absolute;
+        top: 18px;
+        bottom: 0;
+        left: 50%;
+        display: flex;
+        align-items: center;
+        width: auto;
+        margin-top: 0;
+        font-size: 100%;
+        transform: translateX(-50%);
+    }
+
+    .layout-tv .headerTabs.hide {
+        display: none;
+    }
+}
+
+.layout-tv .emby-tab-button {
+    padding: .75em 1.3em;
+}
+
 .layout-tv .emby-tab-button.show-focus:focus {
     transform: none !important;
     background: #fff !important;
@@ -2574,6 +2616,16 @@ body:has(#slides-container) #reactRoot:has(#indexPage:not(.hide) #homeTab.is-act
 .layout-tv #slides-container .favorite-button.favorite-button {
     width: 72px;
     height: 72px;
+}
+
+/* Clear of the profile picture and the clock */
+.layout-tv #slides-container :is(.ss-settings-toggle, .volume-toggle, .pause-button) {
+    top: 116px;
+}
+
+/* Settings, sound and pause: below the taller header */
+.layout-tv #slides-container :is(.ss-settings-toggle, .volume-toggle, .pause-button) {
+    top: 122px;
 }
 
 /* The plugin's text block cut off the ring around the selected button */
