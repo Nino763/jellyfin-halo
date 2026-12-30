@@ -1,8 +1,8 @@
-# Séance
+<img src="logo.png" width="96" alt="Halo logo">
+
+# Halo for Jellyfin
 
 A cinematic theme for Jellyfin Web 12.x, with large artwork, frosted glass, full-screen detail pages and a floating bar on phones. Pure CSS, with no external fonts or images.
-
-*Séance* is French for a film screening.
 
 ![Theme preview](preview.png)
 
@@ -14,7 +14,7 @@ A cinematic theme for Jellyfin Web 12.x, with large artwork, frosted glass, full
 2. Paste this line at the very top:
 
    ```css
-   @import url('https://cdn.jsdelivr.net/gh/Nino763/jellyfin-seance@main/seance.css');
+   @import url('https://cdn.jsdelivr.net/gh/Nino763/jellyfin-seance@main/halo.css');
    ```
 
 3. Save, then reload the page.
@@ -48,7 +48,7 @@ Variables can be overridden below the `@import` line, without editing the file:
 | `--s-card-titles` | Titles below posters (`none` to hide them) | `block` |
 | `--s-resume-order` | "Continue Watching" first (`-1`) or Jellyfin's own order (`0`) | `-1` |
 
-The full list is at the top of `seance.css`.
+The full list is at the top of `halo.css`.
 
 ## Compatibility
 
@@ -58,6 +58,8 @@ The full list is at the top of `seance.css`.
 - Has no effect on native apps (Swiftfin, Android TV, Roku) or on the admin dashboard.
 
 ## Updates
+
+`seance.css` is the former name of this theme. It still works but no longer receives updates.
 
 New versions are delivered automatically through jsDelivr and can take a few hours to appear.
 
