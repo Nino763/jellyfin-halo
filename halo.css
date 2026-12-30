@@ -2228,21 +2228,15 @@ body:has(#loginPage:not(.hide)) .MuiAppBar-root {
     margin-bottom: -22px;
 }
 
-/* Header: room above the menu, and the selected button is no longer cut off */
-.layout-tv .skinHeader {
-    padding-top: 18px;
-    contain: layout style;
-}
-
 /* Menu on the same line as the search button, whatever the TV's scaling */
 @media (min-width: 1200px) {
-    .layout-tv .headerTop {
+    .layout-tv .skinHeader:not(.osdHeader) .headerTop {
         padding: 12px 16px;
     }
 
     .layout-tv .headerTabs {
         position: absolute;
-        top: 18px;
+        top: 22px;
         bottom: 0;
         left: 50%;
         display: flex;
@@ -2618,12 +2612,7 @@ body:has(#slides-container) #reactRoot:has(#indexPage:not(.hide) #homeTab.is-act
     height: 72px;
 }
 
-/* Clear of the profile picture and the clock */
-.layout-tv #slides-container :is(.ss-settings-toggle, .volume-toggle, .pause-button) {
-    top: 116px;
-}
-
-/* Settings, sound and pause: below the taller header */
+/* Settings, sound and pause: clear of the profile picture and the clock */
 .layout-tv #slides-container :is(.ss-settings-toggle, .volume-toggle, .pause-button) {
     top: 122px;
 }
