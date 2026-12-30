@@ -2576,6 +2576,22 @@ body:has(#slides-container) #reactRoot:has(#indexPage:not(.hide) #homeTab.is-act
     height: 72px;
 }
 
+/* The plugin's text block cut off the ring around the selected button */
+.layout-tv #slides-container .slide-content {
+    overflow: clip;
+    overflow-clip-margin: 20px;
+}
+
+.layout-tv #slides-container .button-container {
+    gap: 20px;
+}
+
+.layout-tv #slides-container .button-container button:focus {
+    position: relative;
+    z-index: 2;
+    transform: none;
+}
+
 .layout-tv #slides-container .spec-line.spec-line {
     font-size: 1.35rem;
 }
