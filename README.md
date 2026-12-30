@@ -14,7 +14,7 @@ A cinematic theme for Jellyfin Web 12.x, with large artwork, frosted glass, full
 2. Paste this line at the very top:
 
    ```css
-   @import url('https://cdn.jsdelivr.net/gh/Nino763/jellyfin-seance@main/halo.css');
+   @import url('https://cdn.jsdelivr.net/gh/Nino763/jellyfin-halo@main/halo.css');
    ```
 
 3. Save, then reload the page.
@@ -58,8 +58,6 @@ The full list is at the top of `halo.css`.
 - Has no effect on native apps (Swiftfin, Android TV, Roku) or on the admin dashboard.
 
 ## Updates
-
-`seance.css` is the former name of this theme. It still works but no longer receives updates.
 
 New versions are delivered automatically through jsDelivr and can take a few hours to appear.
 
